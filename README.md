@@ -22,6 +22,13 @@
 
 册号：`huaxue-9s / huaxue-9x / huaxue-hs1 / huaxue-hs2 / huaxue-hsx1 / huaxue-hsx2 / huaxue-hsx3`、`wuli-8s / wuli-8x / wuli-9 / wuli-hs1 / wuli-hs2 / wuli-hs3 / wuli-hsx1 / wuli-hsx2 / wuli-hsx3`、`shuxue-7s … shuxue-9s`、`yingyu-7s … yingyu-9s`、`dili-7s … dili-xb2`。
 
+## 一键整理页图
+
+```bash
+python3 _tools/pack_books.py <离线包或图片源目录> .
+# 输出 books/<册号>/hi/001.jpg 与 books/manifest.json
+```
+
 ## 本地打开
 
 双击 `K12小初高.html` 即可。若要读课本页图，建议起一个本地静态服务，避免 `file://` 下的路径限制：
@@ -49,5 +56,7 @@ python3 -m http.server 8000
 K12小初高.html                     成品（唯一交付物）
 实验操作规范_分步动画规则_v0.1.md   分步动画与操作判定规范
 _qa/sh.py                          Playwright 截图自检脚本
+_tools/pack_books.py               页图整理工具（压缩包/目录 → books/ 结构）
+完善清单.md                        逐条推进的完善任务表
 .github/workflows/pages.yml        GitHub Pages 自动发布
 ```

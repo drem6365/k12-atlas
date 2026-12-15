@@ -2854,7 +2854,7 @@ function bkRender(){
     return '<div class="bk-ch"><h4><span>' + esc(ch.t) + '</span><em>P' + (ch.p || "?") + " · " + (n ? n + " 个知识点" : "暂无") + "</em></h4>" + secs + "</div>";
   }).join("");
   $("bkBody").innerHTML = html;
-  $("bkStat").textContent = b.t + " · 共 " + b.ch.length + " 章 " + total + " 节，其中 " + hit + " 节已对上知识点";
+  $("bkStat").textContent = "人教版（2024）· " + b.t + " · 共 " + b.ch.length + " 章 " + total + " 节，其中 " + hit + " 节已对上知识点";
   $("bkBody").querySelectorAll(".bk-sec").forEach(function(el){
     el.onclick = function(){
       var bid = el.getAttribute("data-bid"), p = Number(el.getAttribute("data-page")) || 1;
@@ -3920,6 +3920,15 @@ function tabRes(t){
       '<span class="cap">本知识点暂无专属模型，可选看示例</span></div>';
   }
   out += '<button class="mini-btn" id="openLabBtn" style="margin:2px 0 10px">打开 3D 实验台 · 演示 + 搭台 + 生活联系</button>';
+  var bo = bookOfNode(t);
+  out += '<div class="sec-h">课本原页 <span class="badge-ok">人教版</span></div>';
+  if(bo){
+    out += '<div class="asset-item"><span class="ic">书</span><div><div class="n">' + esc(bo.b.t) + '</div>'
+      + '<div class="d">' + esc(bo.ch) + ' · 起始 P' + bo.page + '</div></div>'
+      + '<button class="mini-btn go" data-bookpage="' + bo.b.id + '|' + bo.page + '">打开原页</button></div>';
+  } else {
+    out += '<div class="empty-note">这一条还没有对上人教版课本页码（语文等学科不在 33 册范围内）。</div>';
+  }
   out += '<div class="sec-h">配套资源 <span class="badge-ok">' + as.length + " 个</span></div>";
   out += as.length ? as.map(function(a, i){
     return '<div class="asset-item"><span class="ic">' + assetIcon(a.kind) + '</span><div><div class="n">' + esc(a.title) + '</div><div class="d">' + esc(a.desc || "") + "</div></div>" +
@@ -3929,6 +3938,22 @@ function tabRes(t){
   if(isTeacher()) out += '<button class="mini-btn" id="addAssetBtn" style="margin-top:6px">添加资源（课件 / 3D / 教案）</button>';
   return out;
 }
+
+function bookOfNode(t){
+  if(!t || !t.id || typeof KG_BOOKS === "undefined") return null;
+  var map = bkIndex(), m = map[t.id];
+  if(!m || !m.page) return null;
+  var b = null;
+  for(var i = 0; i < KG_BOOKS.length; i++){ if(KG_BOOKS[i].t === m.bk){ b = KG_BOOKS[i]; break; } }
+  if(!b) return null;
+  return { b: b, ch: m.ch, page: m.page };
+}
+document.addEventListener("click", function(e){
+  var el = e.target && e.target.closest ? e.target.closest("[data-bookpage]") : null;
+  if(!el) return;
+  var a = String(el.getAttribute("data-bookpage") || "").split("|");
+  if(a.length === 2 && typeof pageOpen === "function") pageOpen(a[0], Number(a[1]));
+});
 
 function assetIcon(k){
   return k === "3d_model" ? "3D" : k === "3d_experiment" ? "实" : k === "courseware" ? "课" : k === "lesson_plan" ? "案" : k === "video" ? "视" : "单";
@@ -7202,6 +7227,129 @@ var ZOOM_DRAW = {
 };
 
 /* ---------- 课程元数据：因果链 / 中控台 / 计算屏 ---------- */
+LAB_EXTRA.density = {
+  calc: { title: "测密度", f: "ρ = m ÷ V",
+    s: ["m=54 g（天平读数）", "V=20 mL（量筒两次读数差）", "ρ=54÷20=2.7 g/cm³"],
+    r: "ρ=2.7 g/cm³，是铝",
+    n: "先测质量再测体积；先浸水会让固体带水，质量偏大。" },
+  quiz: [
+    { q: "用量筒测体积时仰视读数，测得体积", o: ["偏大", "偏小", "不变", "无法判断"], a: 1, why: "仰视读数偏小，算出的密度偏大。" },
+    { q: "测小石块密度，正确顺序是", o: ["先测体积再测质量", "先测质量再测体积", "同时测", "顺序无所谓"], a: 1, why: "先测质量避免石头带水使质量偏大。" }
+  ] };
+LAB_EXTRA.bioscope = {
+  calc: { title: "放大倍数", f: "放大倍数 = 目镜 × 物镜",
+    s: ["目镜 10×，物镜 40×", "10×40=400", "视野直径变为原来的 1/400（面积 1/1600）"],
+    r: "放大 400 倍，视野变小变暗",
+    n: "放大的是长度和宽度，不是面积。" },
+  quiz: [
+    { q: "换高倍物镜后视野变暗，应", o: ["调大光圈或用凹面镜", "用粗准焦螺旋", "移开目镜", "换成平面镜"], a: 0, why: "高倍镜进光少，要增加进光量。" },
+    { q: "显微镜下看到的物像偏左上方，要移到中央应", o: ["向右下移玻片", "向左上移玻片", "移动目镜", "转动反光镜"], a: 1, why: "物像在哪边就往哪边移玻片。" }
+  ] };
+LAB_EXTRA.parabola = {
+  calc: { title: "顶点坐标", f: "x = −b/(2a)，y = (4ac−b²)/(4a)",
+    s: ["y=x²−4x+3，a=1，b=−4，c=3", "x=4÷2=2", "y=(4×1×3−16)÷4=−1"],
+    r: "顶点 (2, −1)，开口向上",
+    n: "a>0 开口向上有最小值，a<0 开口向下有最大值。" },
+  quiz: [
+    { q: "抛物线 y=−2(x−1)²+3 的顶点是", o: ["(1,3)", "(−1,3)", "(3,1)", "(1,−3)"], a: 0, why: "顶点式 y=a(x−h)²+k，顶点 (h,k)。" },
+    { q: "二次函数 y=x²+2x 的对称轴是", o: ["x=1", "x=−1", "x=2", "x=−2"], a: 1, why: "x=−b/2a=−2/2=−1。" }
+  ] };
+LAB_EXTRA.circuit = {
+  calc: { title: "欧姆定律", f: "I = U ÷ R",
+    s: ["电源 3 V（两节干电池）", "小灯泡电阻约 10 Ω", "I=3÷10=0.3 A"],
+    r: "电流约 0.3 A",
+    n: "灯泡电阻随温度变化，冷态电阻更小。" },
+  quiz: [
+    { q: "小灯泡不亮，下列检查最不合理的是", o: ["检查电池是否装反", "检查灯泡是否拧紧", "直接用手摸灯座", "检查导线是否断开"], a: 2, why: "带电体不能用手直接触摸。" },
+    { q: "两节干电池串联，电压是", o: ["1.5 V", "3 V", "0.75 V", "6 V"], a: 1, why: "串联电压相加。" }
+  ] };
+LAB_EXTRA.lever = {
+  calc: { title: "杠杆平衡", f: "F₁L₁ = F₂L₂",
+    s: ["F₁=60 N，L₁=0.3 m", "L₂=0.9 m", "F₂=60×0.3÷0.9=20 N"],
+    r: "另一端需 20 N",
+    n: "力臂是支点到力的作用线的垂直距离，不是到作用点的距离。" },
+  quiz: [
+    { q: "下列工具属于省力杠杆的是", o: ["镊子", "钓鱼竿", "开瓶器", "筷子"], a: 2, why: "开瓶器动力臂大于阻力臂，省力。" },
+    { q: "杠杆平衡时，若把两边钩码各向外移一格", o: ["仍平衡", "挂得多的一边下沉", "挂得少的一边下沉", "无法判断"], a: 1, why: "力臂变大的一侧力矩变大。" }
+  ] };
+LAB_EXTRA.change = {
+  quiz: [
+    { q: "下列属于化学变化的是", o: ["冰雪融化", "铁丝弯曲", "蜡烛燃烧", "酒精挥发"], a: 2, why: "燃烧生成新物质。" },
+    { q: "判断物理变化与化学变化的依据是", o: ["是否有颜色变化", "是否有新物质生成", "是否放热", "是否发光"], a: 1, why: "有无新物质是本质区别。" }
+  ] };
+LAB_EXTRA.water = {
+  quiz: [
+    { q: "水结冰后体积变大，说明", o: ["分子变大", "分子间隔变大", "分子停止运动", "分子数目增多"], a: 1, why: "分子本身不变，间隔改变。" },
+    { q: "加快食盐溶解的方法不包括", o: ["搅拌", "加热", "研碎", "降温"], a: 3, why: "降温会减慢溶解。" }
+  ] };
+LAB_EXTRA.dissolve = {
+  quiz: [
+    { q: "探究温度对溶解快慢的影响，应保持相同的是", o: ["水温", "水量和颗粒大小", "搅拌速度", "食盐质量"], a: 1, why: "单一变量：只改温度，其余相同。" },
+    { q: "下列做法能加快蔗糖溶解的是", o: ["用冷水", "整块放入", "研碎并搅拌", "静置不动"], a: 2, why: "增大接触面积并搅动。" }
+  ] };
+LAB_EXTRA.instgal = {
+  quiz: [
+    { q: "给试管里的液体加热，液体体积不超过", o: ["1/2", "1/3", "1/4", "2/3"], a: 1, why: "超过 1/3 易沸腾溅出。" },
+    { q: "量取 8.0 mL 水，应选用", o: ["10 mL 量筒", "50 mL 量筒", "100 mL 量筒", "烧杯"], a: 0, why: "量程越接近越准。" },
+    { q: "检查装置气密性，正确做法是", o: ["先装药品再检查", "手握试管外壁看导管口是否冒气泡", "直接加热", "把导管插入水中不停吹气"], a: 1, why: "手握法利用气体受热膨胀。" }
+  ] };
+
+(function(){
+  var more = {
+    bioscope: [
+      { q: "显微镜的放大倍数越大，看到的细胞数目", o: ["越多", "越少", "不变", "先多后少"], a: 1, why: "视野范围变小，细胞数目变少但变大。" },
+      { q: "观察时先降镜筒，眼睛应看", o: ["目镜", "物镜", "反光镜", "载物台下方"], a: 1, why: "防止物镜压碎玻片。" }
+    ],
+    cscl: [
+      { q: "CsCl 晶体中不存在 CsCl 分子，说明", o: ["离子晶体由离子构成", "分子间作用力弱", "晶体易升华", "熔点低"], a: 0, why: "离子晶体中只有离子，化学式只表示离子个数比。" },
+      { q: "CsCl 熔点比 NaCl 低，主要因为", o: ["Cs⁺ 半径大、晶格能小", "Cl⁻ 半径小", "键角不同", "密度不同"], a: 0, why: "离子半径越大，晶格能越小，熔点越低。" }
+    ],
+    diamond: [
+      { q: "金刚石硬度大，因为", o: ["分子间作用力强", "共价键键能大、空间网状结构", "离子键强", "金属键强"], a: 1, why: "C—C 共价键键能大且形成空间网状结构。" },
+      { q: "金刚石中 C 原子的杂化方式是", o: ["sp", "sp²", "sp³", "未杂化"], a: 2, why: "正四面体构型，sp³ 杂化。" }
+    ],
+    nacl: [
+      { q: "NaCl 晶体能导电的条件是", o: ["固态", "熔融或水溶液", "任何状态", "低温"], a: 1, why: "离子需自由移动才能导电。" },
+      { q: "NaCl 中 Na⁺ 与 Cl⁻ 之间的作用力是", o: ["共价键", "离子键", "氢键", "范德华力"], a: 1, why: "阴阳离子间的静电作用叫离子键。" }
+    ],
+    parabola: [
+      { q: "y=ax²+bx+c 中 a<0 时，函数有", o: ["最小值", "最大值", "无最值", "两个最值"], a: 1, why: "开口向下，顶点处取最大值。" },
+      { q: "抛物线 y=x²−2x+3 与 y 轴交点坐标", o: ["(0,3)", "(3,0)", "(0,−3)", "(1,2)"], a: 0, why: "令 x=0，得 y=3。" }
+    ],
+    density: [
+      { q: "用天平时，物体放左盘、砝码放右盘，若放反了", o: ["结果不变", "测得质量偏大", "测得质量偏小", "天平损坏"], a: 1, why: "物码放反，读数=砝码−游码，实际=砝码+游码，偏大。" },
+      { q: "水的密度 1.0×10³ kg/m³，合", o: ["1 g/cm³", "10 g/cm³", "0.1 g/cm³", "100 g/cm³"], a: 0, why: "1 g/cm³=10³ kg/m³。" }
+    ],
+    titration: [
+      { q: "滴定管用蒸馏水洗净后，还需", o: ["直接装液", "用待装液润洗", "烘干", "用酒精洗"], a: 1, why: "不润洗会稀释标准液或待测液。" },
+      { q: "滴定终点判断依据是", o: ["颜色突变且半分钟不褪", "颜色刚变化", "液面到刻度", "气泡消失"], a: 0, why: "半分钟内不褪色才算终点。" }
+    ],
+    galvanic: [
+      { q: "原电池中电子由", o: ["正极经外电路流向负极", "负极经外电路流向正极", "溶液中通过", "两极之间直接流动"], a: 1, why: "负极失电子，电子经导线流向正极。" },
+      { q: "双液原电池加盐桥的作用是", o: ["提供电子", "形成闭合回路并平衡电荷", "增大电压", "加快反应"], a: 1, why: "盐桥中离子迁移，维持电荷平衡。" }
+    ],
+    cl2: [
+      { q: "实验室制氯气，尾气用", o: ["水吸收", "氢氧化钠溶液吸收", "直接排放", "食盐水吸收"], a: 1, why: "氯气有毒，需碱液吸收。" },
+      { q: "制得的氯气中常混有 HCl，可用", o: ["饱和食盐水", "氢氧化钠", "浓硫酸", "水"], a: 0, why: "饱和食盐水除 HCl 且减少 Cl₂ 溶解。" }
+    ],
+    fountain: [
+      { q: "喷泉实验的原理是", o: ["氨极易溶于水使瓶内压强骤降", "氨与空气反应", "氨密度大", "水温升高"], a: 0, why: "气体溶解，瓶内压强减小，水被压入。" },
+      { q: "检验氨气常用", o: ["湿润的红色石蕊试纸", "澄清石灰水", "带火星木条", "紫色石蕊变红"], a: 0, why: "氨溶于水显碱性，红色石蕊变蓝。" }
+    ],
+    ion: [
+      { q: "下列属于强电解质的是", o: ["醋酸", "氨水", "氯化钠", "蔗糖"], a: 2, why: "NaCl 在水中完全电离。" },
+      { q: "溶液导电能力主要取决于", o: ["离子浓度和所带电荷", "溶液体积", "溶质质量", "温度"], a: 0, why: "自由移动离子浓度越大、电荷越多，导电性越强。" }
+    ],
+    molecule: [
+      { q: "水分子是极性分子，因为", o: ["形状对称", "正负电荷中心不重合", "含氢", "含氧"], a: 1, why: "V 形结构使电荷分布不对称。" },
+      { q: "CO₂ 为非极性分子，说明其空间构型为", o: ["V 形", "直线形", "三角锥", "正四面体"], a: 1, why: "直线对称，键的极性相互抵消。" }
+    ]
+  };
+  LAB_COURSES.forEach(function(c){
+    if(more[c.id]) c.quiz = (c.quiz || []).concat(more[c.id]);
+  });
+})();
+
 (function(){
   LAB_COURSES.forEach(function(c){
     var e = LAB_EXTRA[c.id];
