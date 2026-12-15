@@ -1,2 +1,5 @@
 *.png
 .preview/
+_tools/__pycache__/
+*.pyc
+books/

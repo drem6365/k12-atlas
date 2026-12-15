@@ -1,7 +1,7 @@
 name: Deploy K12 page
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,8 @@ jobs:
         run: |
           mkdir -p _site
           cp K12小初高.html _site/index.html
+          if [ -d books ]; then cp -r books _site/books; fi
+          touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

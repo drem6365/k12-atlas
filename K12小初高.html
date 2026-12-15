@@ -1057,6 +1057,116 @@ html,body{overflow-x:hidden;max-width:100%}
 .lv-scrollhint.more::after{opacity:1}
 #labSteps::-webkit-scrollbar,#lvTray::-webkit-scrollbar{height:4px}
 #labSteps::-webkit-scrollbar-thumb,#lvTray::-webkit-scrollbar-thumb{background:rgba(120,140,165,.45);border-radius:4px}
+
+/* ============ 活页库（复刻活页课本阅读器） ============ */
+#liveDlg{width:min(980px,94vw)}
+.lv-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.lv-q{flex:1 1 240px;min-width:160px;height:36px;border:1px solid var(--line-2);border-radius:9px;padding:0 11px;font-size:13.5px;background:#fff}
+.lv-q:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.lv-stg{display:flex;gap:6px}
+.lv-stg button{height:32px;padding:0 12px;border:1px solid var(--line-2);background:#fff;border-radius:16px;font-size:12.5px;color:var(--muted)}
+.lv-stg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.lv-tip{font-size:12px;color:var(--muted-2);margin:0 0 10px}
+#lvBody{max-height:min(66vh,640px);overflow:auto;padding-right:2px}
+.lv-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(103px,1fr));gap:9px}
+.lv-bk{border:1px solid var(--line);border-radius:12px;background:#fff;padding:0;overflow:hidden;text-align:left;transition:.15s}
+.lv-bk:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,24,40,.10);border-color:var(--line-2)}
+.lv-cv{position:relative;aspect-ratio:3/4;padding:10px 10px 9px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;overflow:hidden}
+.lv-cv::after{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:rgba(0,0,0,.17)}
+.lv-cv .pub{font-size:8.5px;opacity:.92;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-cv .nm{font-size:12.5px;font-weight:700;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.lv-cv .tag{align-self:flex-start;font-size:10px;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.22)}
+.lv-meta{padding:6px 8px 8px;font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+.lv-meta b{color:var(--text);font-weight:600}
+.lv-back{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.lv-back button{height:30px;padding:0 10px;border:1px solid var(--line-2);background:#fff;border-radius:8px;font-size:12.5px}
+.lv-sec{font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 6px;padding-left:2px}
+.lv-item{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:7px}
+.lv-item .tt{word-break:break-word}
+.lv-item .fig{flex:0 0 auto;font-size:11px;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:2px 6px}
+.lv-item .tt{flex:1 1 calc(100% - 82px);font-size:13.5px;line-height:1.4;min-width:0}
+.lv-item .tt small{display:block;color:var(--muted-2);font-size:11px;margin-top:2px}
+.lv-item .go{flex:1 1 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:1px}
+.lv-item .go button{height:28px;padding:0 9px;border-radius:7px;font-size:12px;border:1px solid var(--line-2);background:#fff;color:var(--text)}
+.lv-item .go button.lab{border-color:var(--primary);color:#fff;background:var(--primary)}
+.lv-item .go button.pg{border-color:var(--line-2)}
+.lv-empty{font-size:13px;color:var(--muted-2);padding:26px 4px;text-align:center}
+@media(min-width:900px){
+  .lv-shelf{grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px}
+  .lv-cv .nm{font-size:14px}
+  .lv-cv .pub{font-size:9.5px}
+}
+@media(min-width:620px){
+  .lv-item{align-items:center}
+  .lv-item .tt{flex:1 1 auto}
+  .lv-item .go{flex:0 0 auto;margin-top:0}
+}
+@media(max-width:480px){.lv-shelf{grid-template-columns:repeat(3,1fr)}.lv-meta span:last-child{display:none}.lv-cv{padding:8px 7px 7px}.lv-cv .tag{font-size:9px;padding:1px 5px}}
+
+/* ============ 元素周期表 ============ */
+#ptDlg{width:min(900px,96vw)}
+.pt-wrap{overflow:auto;padding:2px 0 6px}
+.pt-grid{display:grid;grid-template-columns:repeat(18,34px);grid-auto-rows:34px;gap:2px;min-width:648px}
+.pt-c{position:relative;border-radius:4px;border:1px solid rgba(43,39,35,.14);display:flex;align-items:center;justify-content:center;line-height:1;cursor:pointer;transition:.12s}
+.pt-c:hover{transform:scale(1.08);box-shadow:0 2px 8px rgba(43,39,35,.18)}
+.pt-c b{font-size:11.5px;font-weight:700;color:#2B2723;margin-top:1px}
+.pt-c small{display:none}
+.pt-c i{position:absolute;top:1px;left:2px;font-size:6.5px;color:#7b7368;font-style:normal;line-height:1}
+.pt-c.on{outline:2px solid #A8362A;outline-offset:1px}
+.pt-a{background:#f6c9a9}.pt-b{background:#f8dcae}.pt-f{background:#f2c8d9}.pt-t{background:#cfe0f2}
+.pt-o{background:#d7e4d1}.pt-s{background:#cfe9de}.pt-m{background:#d9f0c9}.pt-h{background:#f7d9a1}.pt-n{background:#e3d9f3}
+.pt-legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;font-size:11.5px;color:#5b544c}
+.pt-legend span{display:flex;align-items:center;gap:4px}
+.pt-legend i{width:10px;height:10px;border-radius:3px;border:1px solid rgba(43,39,35,.15);display:inline-block}
+.pt-detail{margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px;color:var(--text);min-height:38px}
+.labv.skin-xz canvas{filter:sepia(.26) saturate(.86) brightness(1.20) contrast(.96)}
+.labv.skin-xz #lvStage{background:#F4EFE4}
+.pt-note{font-size:11px;color:var(--muted-2);margin-top:6px}
+@media(min-width:900px){
+  .pt-c{flex-direction:column;gap:1px}
+  .pt-c small{display:block;font-size:8px;color:#5b544c}
+  .pt-c b{font-size:12px}
+}
+
+/* ============ 实验活页书架（实验台主目录） ============ */
+#shfDlg{width:min(1000px,96vw)}
+.shf-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.shf-q{flex:1 1 220px;min-width:150px;height:36px;border:1px solid var(--line-2);border-radius:9px;padding:0 11px;font-size:13.5px}
+.shf-q:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.shf-st{display:flex;gap:6px}
+.shf-st button{height:32px;padding:0 12px;border:1px solid var(--line-2);background:#fff;border-radius:16px;font-size:12.5px;color:var(--muted)}
+.shf-st button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#shfBody{max-height:min(68vh,660px);overflow:auto;padding-right:2px}
+.shf-bk-h{display:flex;align-items:baseline;gap:8px;margin:14px 0 7px}
+.shf-bk-h b{font-size:13.5px}
+.shf-bk-h span{font-size:11.5px;color:var(--muted-2)}
+.shf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+.shf-c{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;background:#fff;padding:10px 11px;text-align:left;display:flex;flex-direction:column;gap:5px;transition:.14s}
+.shf-c:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,24,40,.09)}
+.shf-c .t{font-size:13.5px;font-weight:650;line-height:1.35;color:var(--text)}
+.shf-c .m{font-size:11.5px;color:var(--muted-2);line-height:1.4}
+.shf-c .r{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.shf-c .r i{font-style:normal;font-size:10.5px;padding:2px 6px;border-radius:5px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.shf-c .r i.fig{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.shf-empty{font-size:13px;color:var(--muted-2);padding:26px;text-align:center}
+
+/* 教材书库 */
+
+.bkl-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bkl-ver{font-size:11.5px;font-weight:700;color:#c2410c;background:var(--accent-soft);border:1px solid #f6c3a8;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.bkl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:6px}
+.bkl-c{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.bkl-c .cv{position:relative;width:100%;aspect-ratio:3/4;background:#eef1f4;overflow:hidden}
+.bkl-c .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.bkl-c .cv .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#b9c3cd}
+.bkl-c .tx{padding:7px 9px 0;font-size:13px;font-weight:700;line-height:1.35;color:var(--text)}
+.bkl-c .mt{padding:2px 9px 7px;font-size:11.5px;color:var(--muted)}
+.bkl-c .ac{display:flex;gap:5px;padding:0 9px 9px;margin-top:auto}
+.bkl-c .ac a,.bkl-c .ac button{flex:1;min-width:0;height:28px;border-radius:8px;border:1px solid var(--line-2);background:#fbfcfd;color:#26313c;font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;padding:0 4px}
+.bkl-c .ac a:hover,.bkl-c .ac button:hover{background:var(--accent-soft);border-color:#f6c3a8;color:#c2410c}
+.bkl-c .ac .on{background:var(--primary-soft);border-color:#bfe3d0;color:#20764d}
+@media (max-width:520px){.bkl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -1078,10 +1188,11 @@ html,body{overflow-x:hidden;max-width:100%}
   <button class="nav-arrow" id="navPrev" aria-label="向前翻" title="向前翻">‹</button>
   <nav class="topnav" id="topnav">
     <button id="navGraph" class="on"><span class="full">知识图谱</span><span class="short">图谱</span></button>
-    <button id="navLab"><span class="full">3D 实验台</span><span class="short">实验</span></button>
+    <button id="navLab"><span class="full">实验活页</span><span class="short">实验</span></button>
     <button id="navKs"><span class="full">必考实验台</span><span class="short">必考</span></button>
     <button id="navIndex"><span class="full">知识点索引</span><span class="short">索引</span></button>
     <button id="navBook"><span class="full">教材目录</span><span class="short">教材</span></button>
+    <button id="navLive"><span class="full">活页库</span><span class="short">活页</span></button>
     <button id="navCheck"><span class="full">预习自测</span><span class="short">自测</span></button>
     <button id="navOutline"><span class="full">整体大纲</span><span class="short">大纲</span></button>
     <button id="navClass"><span class="full">班级学情</span><span class="short">班级</span></button>
@@ -1212,11 +1323,80 @@ html,body{overflow-x:hidden;max-width:100%}
   </div>
   <div class="dlg-body">
     <div class="bk-tabs" id="bkSubs"></div>
+    <button class="mini-btn go" data-bklib="1" style="margin:-4px 0 10px">教材书库 · 人教版 33 册</button>
     <select class="bk-vol" id="bkVol"></select>
     <div class="bk-stat" id="bkStat"></div>
     <div id="bkBody"></div>
   </div>
   <div class="dlg-foot"><button class="btn" data-close="bookDlg">关闭</button></div>
+</dialog>
+
+
+<!-- ===== 弹层：活页库（复刻活页课本） ===== -->
+<dialog id="liveDlg">
+  <div class="dlg-head">
+    <div>
+      <h3>活页库</h3>
+      <p>来自人教版活页课本：每册按「章 · 节」收着一张活页，点开直接看课本原页或进对应 3D 实验。</p>
+    </div>
+    <button class="dlg-close" data-close="liveDlg" aria-label="关闭">×</button>
+  </div>
+  <div class="dlg-body">
+    <div class="lv-bar">
+      <input class="lv-q" id="lvQ" type="search" placeholder="搜一节课或一张活页，比如「电解水」「凸透镜」">
+      <div class="lv-st" id="lvsStg">
+        <button data-st="j" class="on">义务教育</button>
+        <button data-st="s">高中</button>
+        <button data-st="all">全部</button>
+      </div>
+    </div>
+    <p class="lv-tip" id="lvTip"></p>
+    <div id="lvsBody"></div>
+  </div>
+  <div class="dlg-foot"><button class="btn" data-close="liveDlg">关闭</button></div>
+</dialog>
+
+
+<!-- ===== 弹层：元素周期表 ===== -->
+<dialog id="ptDlg">
+  <div class="dlg-head">
+    <div>
+      <h3>元素周期表</h3>
+      <p>118 种元素，颜色按族分类；点任一格看名称、原子序数与类别。</p>
+    </div>
+    <button class="dlg-close" data-close="ptDlg" aria-label="关闭">×</button>
+  </div>
+  <div class="dlg-body">
+    <div class="pt-wrap"><div class="pt-grid" id="ptGrid"></div></div>
+    <div class="pt-legend" id="ptLegend"></div>
+    <div class="pt-detail" id="ptDetail">点一格试试：比如 Fe 铁。</div>
+    <div class="pt-note">镧系（57–71）与锕系（89–103）单独排在下方两行；手机上可左右滑动看全表。</div>
+  </div>
+  <div class="dlg-foot"><button class="btn" data-close="ptDlg">关闭</button></div>
+</dialog>
+
+
+<!-- ===== 弹层：实验活页书架（实验台主目录） ===== -->
+<dialog id="shfDlg">
+  <div class="dlg-head">
+    <div>
+      <h3>实验活页书架</h3>
+      <p>33 门 3D 实验课按册排开，一张卡就是一门课；点开才是实验台。</p>
+    </div>
+    <button class="dlg-close" data-close="shfDlg" aria-label="关闭">×</button>
+  </div>
+  <div class="dlg-body">
+    <div class="shf-bar">
+      <input class="shf-q" id="shfQ" type="search" placeholder="搜实验名或册名，比如「电解水」「凸透镜」">
+      <div class="shf-st" id="shfStage">
+        <button data-sst="all" class="on">全部</button>
+        <button data-sst="j">义务教育</button>
+        <button data-sst="s">高中</button>
+      </div>
+    </div>
+    <div id="shfBody"></div>
+  </div>
+  <div class="dlg-foot"><button class="btn" data-close="shfDlg">关闭</button></div>
 </dialog>
 
 <!-- ===== 弹层：导入数据 ===== -->
@@ -1501,7 +1681,7 @@ window.KG_DATA={"version":"v2026.12.11","subjects":[{"id":"math","name":"数学"
         <span class="lv-chip" id="lvKitNum">器材 0/0</span>
       </div>
       <div class="lv-tools">
-        <button class="lv-b" id="lvBack" title="返回知识库">← 返回</button>
+        <button class="lv-b" id="lvBack" title="回到活页书架">← 书架</button>
         <span class="lv-fs"><button id="lvFsD" title="缩小讲解字号">A−</button><b id="lvFsV">16</b><button id="lvFsU" title="放大讲解字号">A＋</button></span>
         <button class="lv-b" id="lvPick" title="换课">课程</button>
         <select id="labBook" aria-label="按册次筛选"></select>
@@ -1967,7 +2147,11 @@ function renderSubjectSelects(){
   var html = '<optgroup label="已有学科">' + DATA.subjects.map(function(s){
     return '<option value="' + s.id + '"' + (s.id === S.subject ? " selected" : "") + '>' + esc(s.name) + '（' + s.count + '）</option>';
   }).join("") + '</optgroup>'
-  + '<optgroup label="课外拓展"><option value="" disabled>日语 / 俄语 / 音乐 / 体育与健康 / 美术 / 影视 / 戏剧 / 舞蹈（暂无内容）</option></optgroup>';
+  + '<optgroup label="课外拓展">' + EXTRA_SUBS.map(function(x){
+      var nb = extraBookCount(x.id);
+      return nb > 0 ? '<option value="' + x.id + '">' + x.n + '（' + nb + ' 册）</option>'
+                    : '<option value="" disabled>' + x.n + ' · 无册（待接入）</option>';
+    }).join("") + '</optgroup>';
   ELS.subjectTop.innerHTML = html;
   ELS.subjectLeft.innerHTML = html;
 }
@@ -2725,11 +2909,13 @@ function pgLoad(b, p){
   function next(){
     if(k >= cands.length){
       $("pgMiss").style.display = "block";
-      $("pgMiss").innerHTML = '<b style="color:#dbe6f2">这一页的扫描图不在文件里</b><br>'
-        + '书里每页是从 <code style="color:#9fd0ff">books/' + b.id + '/hi/' + pgPad(p) + '.jpg</code> 读图，'
-        + '这个 <code style="color:#9fd0ff">books</code> 文件夹没有随离线包一起发过来。<br>'
-        + '把 <b>books 文件夹</b>放到和这个网页同一个目录，刷新后这里就会显示原书页面，可直接双指放大读文字。<br>'
-        + '<span style="color:#7f93a6">下面的知识点与实验台联动不依赖扫描图，可以先用。</span>';
+      var pep = (typeof BOOK_PEP !== "undefined" && BOOK_PEP[b.id]) ? BOOK_PEP[b.id].p : "";
+      $("pgMiss").innerHTML = '<b style="color:#dbe6f2">这一页的扫描图还没存到本地</b><br>'
+        + '本地路径：<code style="color:#9fd0ff">books/' + b.id + '/hi/' + pgPad(p) + '.jpg</code><br>'
+        + (pep ? '<a href="https://book.pep.com.cn/' + pep + '/" target="_blank" rel="noopener" '
+            + 'style="display:inline-flex;align-items:center;gap:6px;margin:10px 0 8px;padding:8px 14px;border-radius:9px;'
+            + 'background:#1d5f9e;color:#fff;font-weight:700;text-decoration:none">在人教官网读这一册</a><br>' : '')
+        + '<span style="color:#7f93a6">下面的知识点、实验台、活页库都不依赖扫描图，可以先用。</span>';
       return;
     }
     var img = new Image();
@@ -2839,16 +3025,20 @@ function openBook(){
   stageVols.forEach(function(b){ if(stageSubs.indexOf(b.s) < 0) stageSubs.push(b.s); });
   if(stageSubs.length && stageSubs.indexOf(BK.sub) < 0) BK.sub = stageSubs[0];
   $("bkStageTip").textContent = (BK.stage === "全部" ? "义务教育 + 高中" : (BK.stage === "义教" ? "1–9 年级（六三学制）" : "必修 / 选择性必修"))
-    + " · 共 " + stageVols.length + " 册；日语、俄语、音乐、体育与健康、美术、影视、戏剧、舞蹈归入课外拓展，暂未接入。";
+    + " · 共 " + stageVols.length + " 册；虚线框是课外拓展学科位，有册即点亮、无册灰显。";
 
   $("bkSubs").innerHTML = stageSubs.map(function(x){
     return '<button class="bk-tab' + (x === BK.sub ? " on" : "") + '" data-s="' + x + '">' + (SUBJECT_NAMES[x] || x) + "</button>";
-  }).join("") + '<button class="bk-tab" data-ext="1" style="opacity:.55;border-style:dashed">课外拓展</button>';
+  }).join("") + EXTRA_SUBS.map(function(x){
+      var nb = extraBookCount(x.id);
+      return nb > 0 ? '<button class="bk-tab" data-s="' + x.id + '">' + x.n + '（' + nb + '）</button>'
+                    : '<button class="bk-tab" data-ext="1" data-sub="' + x.n + '" style="opacity:.45;border-style:dashed" title="暂无电子教材">' + x.n + '</button>';
+    }).join('');
   $("bkSubs").querySelectorAll("[data-s]").forEach(function(el){
     el.onclick = function(){ BK.sub = el.getAttribute("data-s"); BK.vol = null; openBook(); };
   });
   $("bkSubs").querySelectorAll("[data-ext]").forEach(function(el){
-    el.onclick = function(){ if(typeof toast === "function") toast("日语、俄语、音乐、体育与健康、美术、影视、戏剧、舞蹈归入课外拓展，等有电子教材再接。"); };
+    el.onclick = function(){ if(typeof toast === "function") toast((el.getAttribute("data-sub") || "该学科") + "暂无电子教材，有册后这个位子会自动点亮。"); };
   });
   var vols = KG_BOOKS.filter(function(b){ return b.s === BK.sub && (BK.stage === "全部" || stageOf(b) === BK.stage); });
   if(!BK.vol || !vols.some(function(b){ return b.id === BK.vol; })) BK.vol = vols[0] && vols[0].id;
@@ -3182,6 +3372,7 @@ function bindUI(){
   $("navCheck").addEventListener("click", openCheck);
   $("navIndex").addEventListener("click", openIndex);
   $("navBook").addEventListener("click", openBook);
+  $("navLive").addEventListener("click", lvOpen);
   $("navHelp").addEventListener("click", function(){ $("helpDlg").showModal(); });
   $("navGraph").addEventListener("click", function(){
     document.querySelectorAll(".topnav button").forEach(function(b){ b.classList.remove("on"); });
@@ -3961,6 +4152,16 @@ function tabRes(t){
   } else {
     out += '<div class="empty-note">这一条还没有对上人教版课本页码（语文等学科不在 33 册范围内）。</div>';
   }
+  out += '<div class="sec-h">教材书库 <span class="badge-ok">人教版 · 33 册</span></div>' +
+    '<div class="asset-item"><span class="ic">册</span><div><div class="n">人教版电子课本</div>'
+    + '<div class="d">义教六三 18 册 · 高中 15 册，按学科分册</div></div>'
+    + '<button class="mini-btn go" data-bklib="1">打开</button></div>';
+  if(t.subject === "chemistry"){
+    out += '<div class="sec-h">化学工具</div>'
+      + '<div class="asset-item"><span class="ic">表</span><div><div class="n">元素周期表</div>'
+      + '<div class="d">118 种元素 · 点格子看名称与类别</div></div>'
+      + '<button class="mini-btn go" data-pt="1">打开</button></div>';
+  }
   out += '<div class="sec-h">配套资源 <span class="badge-ok">' + as.length + " 个</span></div>";
   out += as.length ? as.map(function(a, i){
     return '<div class="asset-item"><span class="ic">' + assetIcon(a.kind) + '</span><div><div class="n">' + esc(a.title) + '</div><div class="d">' + esc(a.desc || "") + "</div></div>" +
@@ -4606,11 +4807,344 @@ var LAB = {
 MOLS.BF3 = { name: "三氟化硼 BF₃", scale: 60, atoms: [["B", 0, 0, 0], ["F", 1.32, 0, 0], ["F", -.66, 1.14, 0], ["F", -.66, -1.14, 0]], bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1]] };
 MOL_COLORS.B = { f: "#f0a6b4", s: "#b86375" }; MOL_R.B = 21;
 MOL_COLORS.F = { f: "#8fd6a0", s: "#4f9a68" }; MOL_R.F = 17;
-var LAB_SKIN = ["蓝图", "暗场", "轴测"];
-var LAB_SKINC = ["skin-blue", "skin-dark", "skin-iso"];
+var LAB_SKIN = ["蓝图", "暗场", "轴测", "宣纸"];
+var LAB_SKINC = ["skin-blue", "skin-dark", "skin-iso", "skin-xz"];
 
 /* ================= 实验台增量：计算屏数据 + 随堂任务扩容 ================= */
 /* 课程 → 课本页（按 2024 人教版目录逐门核对） */
+var KG_LIVE = {"huaxue-9s":{"t":"化学 九年级上册","L":[["lavoisier","拉瓦锡研究空气成分","图2-2","课题1 我们周围的空气"],["airoxygen","探究空气中氧气含量的装置","图2-4","课题1 我们周围的空气"],["oxygenprep","高锰酸钾分解制取氧气的装置","图2-18","实验活动1 氧气的实验室制取与性质"],["oxygen","木炭分别在空气和氧气中燃烧","图2-11","课题2 氧气"],["electrolysis","电解水实验探究","图4-17","课题2 水的组成"],["masscons","铜与氧气反应前后质量的测定","图5-1","课题1 质量守恒定律"],["co2prep","制取二氧化碳的装置","图6-21","实验活动3 二氧化碳的实验室制取与性质"],["co2pour","倾倒二氧化碳","图6-10","课题2 碳的氧化物"],["co2bottle","二氧化碳的溶解性实验","图6-11","课题2 碳的氧化物"],["co2litmus","二氧化碳与水反应的实验示意图","图6-12","课题2 碳的氧化物"],["ammonia","分子运动现象的实验","图3-4","课题1 分子和原子"],["mno2","过氧化氢分解实验示意图","图2-16","课题3 制取氧气"],["cuored","用木炭还原氧化铜","图6-9","课题1 碳单质的多样性"],["combustion","探究燃烧的条件实验示意图","图7-3","课题1 燃料的燃烧"],["pinkdiff","品红在水中扩散","图3-1","课题1 分子和原子"],["h2burn","检验氢气的纯度","图4-15","课题2 水的组成"],["distill","制取蒸馏水的简易装置","图4-14","课题1 水资源及其利用"],["candle","验证蜡烛燃烧的产物","图1-27","课题2 化学是一门以实验为基础的科学"],["cao","生石灰与水反应","实验7-1","课题2 燃料的合理利用与开发"],["methane","甲烷燃烧","图7-20","课题2 燃料的合理利用与开发"]]},"huaxue-9x":{"t":"化学 九年级下册","L":[["metalacid","镁、锌、铁、铜分别在稀盐酸中","图8-10","课题2 金属的化学性质"],["metalsalt","铝与硫酸铜","图8-11","课题2 金属的化学性质"],["rust","铁钉生锈条件的探究实验","图8-18","课题3 金属资源的利用和保护"],["dissolveheat","溶解时的吸热或放热现象","实验9-4","课题1 溶液及其应用"],["solcurve","几种固体的溶解度曲线","图9-11","课题2 溶解度"],["saltsol","配制一定溶质质量分数的氯化钠溶液示意图","图9-17","实验活动6 一定溶质质量分数的氯化钠溶液的配制"],["crudesalt","过滤","图9-18","实验活动7 粗盐中难溶性杂质的去除"],["h2so4","稀释浓硫酸的正确操作","图10-7","课题1 常见的酸和碱"],["acidprop","酸与指示剂作用","图10-10","课题1 常见的酸和碱"],["neutral","向稀氢氧化钠溶液中滴加稀盐酸示意图","图10-15","课题2 常见的酸和碱的反应"],["solvent","碘和高锰酸钾的溶解性比较","图9-3","课题1 溶液及其应用"],["saturate","硝酸钾晶体从饱和溶液中析出","图9-10","课题2 溶解度"],["indicator","向溶液中加入酸碱指示剂","图10-1","课题1 溶液的酸碱性"],["phpaper","一种pH试纸和标准比色卡","图10-2","课题1 溶液的酸碱性"],["na2co3","碳酸钠与稀盐酸反应","图10-19","课题1 生活中常见的盐"],["baseprop","碱的化学性质","探究","课题2 常见的酸和碱"],["basereact","常见碱的化学性质","实验活动8","实验活动8 常见酸、碱的化学性质"]]},"huaxue-hs1":{"t":"化学 必修第一册","L":[["naburn","钠在空气中燃烧","图2-3","钠及其化合物"],["nawater","钠与水反应","图2-4","钠及其化合物"],["nahco3","加热NaHCO₃或Na₂CO₃","图2-7","钠及其化合物"],["h2cl2","H₂在Cl₂中燃烧","图2-12","氯及其化合物"],["cl2bleach","干燥的氯气使有色鲜花变色","图2-14","氯及其化合物"],["na2o2","过氧化钠与水反应","图2-5","钠及其化合物"],["molsol","向容量瓶中转移溶液","图2-25","物质的量"],["dianzhi","试验物质的导电性","图1-9","离子反应"],["ionreact","离子反应","实验1-3","离子反应"],["feoh2","Fe(OH)₃和Fe(OH)₂的生成","图3-8","铁及其化合物"],["kwater","钾与水反应","图4-9","原子结构与元素周期表"],["period3","第三周期元素性质的递变","探究","元素周期律"]]},"huaxue-hs2":{"t":"化学 必修第二册","L":[["galvanic","原电池实验","图6-6","化学反应与能量变化"],["so2bleach","二氧化硫的漂白作用","图5-3","硫及其化合物"],["cuh2so4","浓硫酸与铜反应","图5-6","硫及其化合物"],["no2water","二氧化氮溶于水的实验","图5-10","氮及其化合物"],["fountain","氨溶于水的喷泉实验","图5-11","氮及其化合物"],["cuhno3","硝酸与铜反应","图5-14","氮及其化合物"],["rate","化学反应速率的影响因素","实验活动7","实验活动7 化学反应速率的影响因素"],["saltions","用化学沉淀法去除粗盐中的杂质离子","实验活动4","实验活动4 用化学沉淀法去除粗盐中的杂质离子"],["esterprep","乙酸乙酯的制备装置示意图","图7-22","乙醇与乙酸"],["ballstick","搭建球棍模型认识有机化合物分子结构的特点","实验活动8","实验活动8 搭建球棍模型认识有机化合物分子结构的特点"],["ch4cl2","甲烷与氯气反应","图7-8","认识有机化合物"],["c2h4br2","乙烯与溴反应","图7-11","乙烯与有机高分子材料"],["ethanolox","乙醇的催化氧化","图7-20","乙醇与乙酸"]]},"huaxue-hsx1":{"t":"化学 选择性必修1","L":[["eqconc","浓度对化学平衡的影响","实验2-1","化学平衡"],["eqtemp","温度对化学平衡的影响","图2-7","化学平衡"],["eqpressure","压强对化学平衡的影响","图2-6","化学平衡"],["titration","强酸与强碱的中和滴定","实验活动2","实验活动2 强酸与强碱的中和滴定"],["saltbridge","锌铜原电池示意图","图4-1","原电池"],["cucl2","氯化铜溶液的电解装置示意图","图4-9","电解池"],["weakacid","盐酸与醋酸的比较","实验3-1","电离平衡"],["pptconvert","沉淀的转化（Ⅰ）","图3-15","沉淀溶解平衡"],["ferust","铁钉的吸氧腐蚀实验","图4-21","金属的腐蚀与防护"],["neutheat","简易量热计示意图","图1-3","反应热"]]},"huaxue-hsx2":{"t":"化学 选择性必修2","L":[["vsepr","研究与实践 制作分子的空间结构模型","问题","分子的空间结构"]]},"huaxue-hsx3":{"t":"化学 选择性必修3","L":[["silvermirror","乙醛的银镜反应","图3-17","醛 酮"],["ethanolelim","乙醇的消去反应","图3-9","醇 酚"]]},"dili-7s":{"t":"地理 七年级上册","L":[["latlon","利用经纬网定位","图1.17","第二节 地球与地球仪"],["revolution","地球公转演示","图1.24","第三节 地球的运动"],["contour","等高线地形图","图2.13","第二节 地形图的判读"],["sandwater","水和沙的温度变化实验","图4.16","第二节 气温的变化与分布"],["tempcurve","绘制气温年变化曲线图","图4.11","第二节 气温的变化与分布"],["raincol","绘制降水量柱状图","图4.20","第三节 降水的变化与分布"],["mapread","地图的语言：方向、图例、比例尺","图2.2","第一节 地图的阅读"]]},"dili-8s":{"t":"地理 八年级上册","L":[["jieti","地势西高东低，呈现三级阶梯","图2.1","第一节 地形"],["shushui","探究“束水攻沙”原理","图1","跨学科主题学习 探究“束水攻沙”原理"]]},"dili-8x":{"t":"地理 八年级下册","L":[["jieqi","二十四节气与地球公转","图1","跨学科主题学习 了解二十四节气"],["shuitu","水土流失模拟实验","图7.29","第三节 世界最大的黄土堆积区——黄土高原"]]},"dili-xb1":{"t":"地理 选择性必修1","L":[["earthsun","昼夜长短和正午太阳高度","图1.15","第一章第二节 地球运动的地理意义"],["rockcycle","岩石圈的物质循环","图2.10","第二章第一节 塑造地表形态的力量"],["plates","板块运动与地貌","图2.20","第二章第二节 构造地貌的形成"],["fold","褶皱：背斜和向斜","图2.16","第二章第二节 构造地貌的形成"],["fault","断层","图2.17","第二章第二节 构造地貌的形成"],["river","河谷的演变","图2.27","第二章第三节 河流地貌的发育"],["front","锋与天气","图3.2","第三章第一节 常见天气系统"],["belts","气压带和风带","图3.10","第三章第二节 气压带和风带"],["monsoon","海陆分布和季风","图3.15","第三章第二节 气压带和风带"],["current","洋流","图4.11","第四章第二节 洋流"],["enso","厄尔尼诺和拉尼娜","图4.18","第四章第三节 海—气相互作用"],["zonation","山地的垂直地带性","图5.12","第五章第二节 自然环境的地域差异性"],["cyclone","气旋与反气旋","图3.6","第三章第一节 常见天气系统"]]},"dili-bx1":{"t":"地理 必修第一册","L":[["karst","喀斯特地貌","图4.2","第四章第一节 常见地貌类型"],["water","水循环","图3.2","第三章第一节 水循环"],["tide","潮汐","图3.22","第三章第三节 海水的运动"],["heat","大气的受热过程和保温作用","图2.10","第二章第二节 大气受热过程和大气运动"],["thermal","大气热力环流","图2.11","第二章第二节 大气受热过程和大气运动"]]},"dili-bx2":{"t":"地理 必修第二册","L":[["urban","城镇的内部空间结构","图2.7","第二章第一节 乡村和城镇空间结构"],["industry","工业区位因素","图3.18","第三章第二节 工业区位因素及其变化"]]},"dili-xb2":{"t":"地理 选择性必修2","L":[["basin","黄河的调沙减淤","图4.5","第四章第一节 流域内协调发展"]]},"shuxue-7s":{"t":"数学 七年级上册","L":[["fufu","有理数的乘法法则","思考","有理数的乘法"],["zhankai","展开图","图6.1-9","立体图形与平面图形"]]},"shuxue-8s":{"t":"数学 八年级上册","L":[["riverhorse","牧民饮马","图2","综合与实践 最短路径问题"]]},"shuxue-8x":{"t":"数学 八年级下册","L":[["gougu","勾股定理的猜想","图20.1-3","勾股定理及其应用"],["yici","一次函数的图象","图23.2-3","一次函数的图象和性质"],["mayi","复习题 长方体石凳上的最短路径","问题","第二十章 勾股定理 复习题"]]},"shuxue-9s":{"t":"数学 九年级上册","L":[["inscribed","圆周角","图29.2-5","圆周角"],["touhu","抛物线的平移","图26.2-8","二次函数 y=a(x−h)²+k 的图象和性质"],["peifang","怎样解方程 x²+6x+4=0","思考","配方法"],["fanbili","反比例函数的图象","图27.2-1","反比例函数的图象和性质"],["zhanfang","圆锥的侧面展开图","图29.3-6","弧长和扇形面积"]]},"shuxue-7x":{"t":"数学 七年级下册","L":[["budengshi","不等式的性质3","问题","不等式的性质"]]},"wuli-8s":{"t":"物理 八年级上册","L":[["reboil","重新沸腾的水","图1","绪言"],["ruler","刻度尺的读数","图1.1-5","长度和时间的测量"],["frame","参照物的选择","图1.2-4","运动的描述"],["speed","汽车行驶示意图","图1.3-3","运动的快慢"],["avgspeed","测量小车速度的实验装置","图1.4-2","速度的测量"],["vacuumbell","真空罩中的闹钟","图2.1-4","声音的产生与传播"],["rulerpitch","钢尺振动","图2.2-2","声音的特性"],["sonar","利用超声波定位","图2.3-4","声的利用"],["noise","噪声的波形","图2.4-1","噪声的危害和控制"],["soundproof","隔音房间模型","图2.5-2","跨学科：隔音房间模型"],["thermometer","温度计的使用和读数方法","图3.1-4","温度"],["melting","观察熔化现象","图3.2-2","熔化和凝固"],["boiling","观察水沸腾的实验装置","图3.3-2","汽化和液化"],["iodine","观察碘的物态变化","图3.4-1","升华和凝华"],["kitchen","煮饺子","图3.5-2","跨学科：厨房中的物态变化"],["pinhole","小孔成像","图4.1-6","光的直线传播"],["reflection","探究光反射时的规律","图4.2-3","光的反射"],["planemirror","探究平面镜成像的装置","图4.3-2","平面镜成像"],["refraction","光的折射","图4.4-3","光的折射"],["prism","光的色散实验","图4.5-2","光的色散"],["lens","凸透镜使光会聚","图5.1-5","透镜"],["camera","凸透镜成实像的情景","图5.2-7","生活中的透镜"],["convex","探究凸透镜成像规律的装置","图5.3-2","凸透镜成像的规律"],["eye","近视眼及其矫正","图5.4-3","眼睛和眼镜"],["telescope","自制望远镜的结构","图5.5-4","跨学科：制作望远镜"],["balance","托盘天平","图6.1-4","质量"],["density","质量与体积的关系图像","图6.2-2","密度"],["cylinder","用量筒测量形状不规则物体","图6.3-3","测量液体和固体的密度"],["identify","银饰品","图6.4-3","密度的应用"]]},"wuli-8x":{"t":"物理 八年级下册","L":[["forceeffect","小铁球受到磁体的作用","图7.1-4","力"],["springscale","弹簧测力计","图7.2-2","弹力"],["gravity","测量钩码的重力","图7.3-2","重力"],["newton","阻力对物体运动的影响","图8.1-2","牛顿第一定律"],["twoforce","探究二力平衡的条件","图8.2-3","二力平衡"],["friction","探究滑动摩擦力","图8.3-4","摩擦力"],["resultant","二力的合成","图8.4-2","同一直线上二力的合成"],["pressure","海绵的形变","图9.1-3","压强"],["liquidpressure","测量液体压强","图9.2-2","液体的压强"],["torricelli","托里拆利实验","图9.3-3","大气压强"],["pump","抽水机工作原理示意图","图9.4-2","跨学科：活塞式抽水机"],["lift","飞机升力产生的示意图","图9.5-3","流体压强与流速的关系"],["buoyancy","探究浮力大小与哪些因素有关","图10.1-5","浮力"],["archimedes","浮力与排开液体的重力","图10.2-2","阿基米德原理"],["submarine","潜水艇示意图","图10.3-6","浮沉条件"],["hydrometer","微型密度计的构造","图10.4-4","跨学科：微型密度计"],["work","推车前行","图11.1-4","功"],["power","工人与起重机","问题","功率"],["kinetic","研究物体的动能","图11.3-2","动能和势能"],["pendulum","动能和势能的转化","图11.4-1","机械能及其转化"],["lever","探究杠杆的平衡条件","图12.1-3","杠杆"],["steelyard","自制杆秤","图12.2-2","跨学科：简易杆秤"],["pulley","定滑轮和动滑轮","图12.3-4","滑轮"],["efficiency","测量滑轮组的机械效率","图12.4-2","机械效率"]]},"wuli-9":{"t":"物理 九年级全一册","L":[["specificheat","加热水和食用油","图13.1-2","比热容"],["diffusion","气体扩散实验装置","图13.2-3","分子动理论"],["compress","做功改变内能","图13.3-5","内能"],["bounce","小球弹跳的频闪","图14.1-3","能量的转化与守恒"],["engine","四冲程汽油机工作示意图","图14.2-5","热机"],["heateff","燃料化学能的转化","图14.3-2","热机的效率"],["turbine","简易汽轮机模型","图14.4-1","跨学科：简易热机模型"],["electroscope","验电器","图15.1-3","两种电荷"],["circuit","通路、断路和短路","图15.2-8","电流和电路"],["seriesparallel","15.3 串联和并联","图15.3-1","串联和并联"],["ammeter","电流表的连接","图15.4-3","电流的测量"],["currentlaw","15.5 串、并联电路中电流的规律","图15.5-2","串、并联电路中电流的规律"],["voltmeter","测量电压","图16.1-5","电压"],["voltagelaw","16.2 串、并联电路中电压的规律","图16.2-2","串、并联电路中电压的规律"],["resistance","电阻与导线长度的关系","图16.3-4","电阻"],["rheostat","连接滑动变阻器","图16.4-3","变阻器"],["dimmer","16.5 跨学科：简易调光台灯","图16.5-1","跨学科：简易调光台灯"],["ohm","17.1 电流与电压、电阻的关系","图17.1-1","电流与电压、电阻的关系"],["breath","呼气式酒精测试仪","图17.2-3","欧姆定律"],["measurer","测量电阻的电路","图17.3-2","电阻的测量"],["equivr","17.4 欧姆定律在串并联中的应用","图17.4-1","欧姆定律在串并联中的应用"],["energymeter","电能表","图18.1-2","电能 电功"],["bulbpower","改变小灯泡两端的电压","图18.2-4","电功率"],["savepower","测量消耗的电能","图18.3-1","跨学科：家庭节约用电"],["joule","电热与电阻的关系","图18.4-2","焦耳定律"],["shock","低压触电","图19.1-5","安全用电"],["homecircuit","观察金属丝的变化","图19.2-1","家庭电路的基本组成"],["wiring","插座分支回路设计","图19.3-1","跨学科：为家庭电路做设计"],["magfield","条形磁体磁场的分布","图20.1-6","磁现象 磁场"],["solenoid","通电螺线管周围","图20.2-3","电生磁"],["relay","电磁继电器的构造","图20.3-6","电磁继电器"],["motor","通电线圈 / 换向器","图20.4-3","电动机"],["simplemotor","简易电动机","图20.5-2","跨学科：简易直流电动机"],["induction","导线在磁场中","图20.6-3","磁生电"],["emwave","波长","图21.1-2","电磁波的海洋"],["radio","无线电广播的工作过程","图21.2-2","广播、电视和移动通信"],["fiber","光导纤维","图21.3-7","卫星通信和光纤通信"],["energyuse","人类能源消耗量急剧增长","图22.1-6","能源利用的现状"],["chain","链式反应","图22.2-2","新能源的发展"],["saveenergy","22.3 跨学科：为节约能源设计方案","图22.3-1","跨学科：为节约能源设计方案"]]},"wuli-hs1":{"t":"物理 必修第一册","L":[["squatsupport","观察下蹲和站起时的支持力","图4.6-5","超重和失重"],["handtape","手拉纸带测速度","图1.3-2","位置变化快慢的描述——速度"],["actionreaction","用弹簧测力计探究作用力和反作用力的关系","图3.3-3","牛顿第三定律"],["tickertape","探究小车速度随时间变化的规律","图2.1-1","探究小车速度随时间变化的规律"],["hookelaw","探究弹簧弹力与形变量的关系","图3.1-8","重力与弹力"],["newtontube","比较铁片和羽毛的下落","图2.4-1","自由落体运动"],["fallacceleration","研究自由落体运动规律","图2.4-2","自由落体运动"],["staticfriction","测量最大静摩擦力","图3.2-4","摩擦力"],["forceaddition","探究两个互成角度的力的合成规律","图3.4-3","力的合成和分解"],["newtoncart","探究加速度与力、质量的关系","图4.2-2","加速度与力、质量的关系"],["pairedcarts","通过位移之比测量加速度之比","图4.2-3","加速度与力、质量的关系"]]},"wuli-hs2":{"t":"物理 必修第二册","L":[["tangenttrack","钢球离开弯道的方向","图5.1-1","曲线运动"],["waxmotion","蜡块的运动","图5.2-1","运动的合成与分解"],["projectile","研究平抛运动的竖直分运动","图5.3-2","实验：探究平抛运动的特点"],["projectilepaper","用落点探究平抛的水平分运动","图5.3-3","实验：探究平抛运动的特点"],["centripetal","向心力演示器","图6.2-4","向心力"],["fallenergy","研究自由下落物体的机械能","图8.5-2","实验：验证机械能守恒定律"],["inclineenergy","研究沿斜面下滑物体的机械能","图8.5-4","实验：验证机械能守恒定律"]]},"wuli-hs3":{"t":"物理 必修第三册","L":[["mutualinduction","探究感应电流产生的条件","图13.3-3","电磁感应现象及应用"],["staticshielding","观察静电屏蔽","图9.4-5","静电的防止与利用"],["staticinduction","观察静电感应","图9.1-3","电荷"],["capacitor","观察电容器的充、放电现象","图10.4-1","电容器的电容"],["capacitorsharing","用两只电容器研究电荷量与电压","图10.4-4","电容器的电容"],["amperefactors","探究安培力大小的影响因素","图13.2-1","磁感应强度"],["fourconductors","用串联电压比研究导体电阻","图11.2-2","导体的电阻"],["caliper","游标卡尺测圆管的外径与内径","图11.3-1","长度的测量及测量工具的选用"],["micrometer","螺旋测微器测电阻丝直径","图11.3-4","长度的测量及测量工具的选用"],["resistivity","金属丝电阻率的测量","图11.3-7","实验：导体电阻率的测量"],["wirewinding","用刻度尺测量细丝直径","图11.3-8","长度测量与工具选用"],["multimeter","练习使用指针式多用电表","图11.5-1","实验：练习使用多用电表"],["batteryemf","电池电动势和内阻的测量","图12.3-1","实验：电池电动势和内阻的测量"],["fruitbattery","测量水果电池的电动势和内阻","图12.3-3","实验：电池电动势和内阻的测量"]]},"wuli-hsx1":{"t":"物理 选择性必修第一册","L":[["singleslit","观察光的单缝衍射","图4.5-1","光的衍射"],["thinfilminterference","观察肥皂膜反射灯焰的干涉","图4.3-5","光的干涉"],["springphase","观察两个小球的振动","图2.2-4","简谐运动的描述"],["freespring","测量弹簧振子的周期","图2.2-3","简谐运动的描述"],["forcedvibration","研究受迫振动的频率","图2.6-2","受迫振动 共振"],["coupledpendulums","演示共振现象","图2.6-3","受迫振动 共振"],["ropewave","观察绳波的产生和传播","图3.1-1","波的形成"],["longitudinalwave","观察弹簧形成的波","图3.1-4","波的形成"],["momentum","气垫导轨验证动量守恒定律","图1.4-1","实验：验证动量守恒定律"],["ballrange","用两球落点验证动量守恒","图1.4-5","实验：验证动量守恒定律"],["pendulumgravity","用单摆测量重力加速度","图2.5-1","实验：用单摆测量重力加速度"],["wavereflection","水波的反射","图3.3-1","波的反射、折射和衍射"],["waverefraction","深浅水中的折射","图3.3-2","波的反射、折射和衍射"],["ripplediffraction","水波通过宽窄狭缝","图3.3-3","波的反射、折射和衍射"],["ropesuperposition","观察波的叠加","图3.4-1","波的干涉"],["waveinterference","水波的干涉图样","图3.4-2","波的干涉"],["totalreflection","观察全反射现象","图4.2-1","全反射"],["glasspins","用插针法测量玻璃砖折射率","图4.1-3","光的折射"],["doubleslit","用双缝干涉测量光的波长","图4.4-1","实验：用双缝干涉测量光的波长"],["polarization","自然光通过偏振片的实验结果","图4.6-3","光的偏振 激光"]]},"wuli-hsx2":{"t":"物理 选择性必修第二册","L":[["amperedirection","观察安培力的方向","图1.1-1","磁场对通电导线的作用力"],["lorentzbeam","洛伦兹力演示仪","图1.3-2","带电粒子在匀强磁场中的运动"],["lenzcoil","探究影响感应电流方向的因素","图2.1-1","楞次定律"],["faradaydrop","探究感应电动势大小的影响因素","图2.2-1","法拉第电磁感应定律"],["selfinductionon","观察通电自感","图2.4-1","互感和自感"],["selfinductionoff","观察断电自感","图2.4-3","互感和自感"],["acgenerator","观察交变电流的方向","图3.1-2","交变电流"],["transformer","探究变压器原、副线圈电压与匝数的关系","图3.3-2","变压器"],["lcoscillation","观察振荡电路中电压的波形","图4.1-1","电磁振荡"],["photoresistor","观察光敏电阻特性","图5.2-2","常见传感器的工作原理及应用"],["thermistor","观察热敏电阻特性","实验","常见传感器的工作原理及应用"],["dooralarm","门窗防盗报警装置","图5.3-2","利用传感器制作简单的自动控制装置"],["lightswitch","用光敏电阻制作光控开关","图5.3-5","利用传感器制作简单的自动控制装置"]]},"wuli-hsx3":{"t":"物理 选择性必修第三册","L":[["capillarity","观察毛细现象","图2.5-6","液体的表面张力"],["surfacetension","观察肥皂膜和棉线的变化","图2.5-2","液体"],["brownianmotion","用显微镜观察炭粒的运动","图1.1-3","分子动理论的基本内容"],["gasisotherm","探究气体等温变化的规律","图2.2-1","气体的等温变化"],["oilfilm","用油膜法估测油酸分子的大小","图1.2-2","用油膜法估测油酸分子的大小"]]},"yingyu-7s":{"t":"英语 七年级上册","L":[["u3school","My School（我的新学校）","Section B 1b","Unit 3 My School"],["u6timo","One of Timo’s School Days（Timo 的一天）","Section B 1b","Unit 6 A Day in the Life"],["u7birthday","Birthday Celebrations（怎么过生日）","Section B 1b","Unit 7 Happy Birthday!"]]},"yingyu-7x":{"t":"英语 七年级下册","L":[["u1elephant","My Favourite Animal: The Elephant（我最喜欢的动物：大象）","Section B 1b","Unit 1 Animal Friends"],["u5world","What is happening around the world right now?（此刻的世界）","Section B 1b","Unit 5 Here and Now"],["u7trip","A Day to Remember（难忘的一天）","Section B 1b","Unit 7 A Day to Remember"],["u8duck","The Ugly Duckling（丑小鸭）","Section B 1b","Unit 8 Once upon a Time"]]},"yingyu-9s":{"t":"英语 九年级上册","L":[["u2seeds","The Inspiring Seed Scientist","Section B 1b","Unit 2 Inspiring People"],["u5paper","An Invention That Changed the World（造纸术）","Section B 1b","Unit 5 Power of Ideas"],["u6space","How far can we go into space?（我们能飞多远）","Section B 1b","Unit 6 Beyond Earth"],["u7stage","Chopin: A Great Inspiration","Section B 1b","Unit 7 Feel the Rhythm"],["u8games","Beijing Olympics（演讲：两届奥运会）","Section B 1b","Unit 8 More than a Game"]]},"yingyu-8s":{"t":"英语 八年级上册","L":[["u2home","Going Home for the Spring Festival（回家过年）","Section B 1b","Unit 2 Home Sweet Home"],["u4bees","We Can’t Live Without Bees","Section B 1b","Unit 4 Amazing Plants and Animals"],["u7future","Ready for Tomorrow?（明天会怎样）","Section B 1b","Unit 7 When Tomorrow Comes"],["u8talk","How to Make a Better Conversation（怎样聊得更好）","Section B 1b","Unit 8 Let’s Communicate!"]]},"yingyu-8x":{"t":"英语 八年级下册","L":[["u2fire","A Cooking Accident（一次做饭事故）","Section B 1b","Unit 2 Stay Healthy"],["u4peak5","Reaching New Heights（登上珠峰）","Section B 1b","Unit 4 The Wonders of Nature"],["u4peak","Reaching New Heights（登上珠峰）","Section B 1b","Unit 4 The Wonders of Nature"],["u5tsunami","How One Girl Saved Many Lives（一个女孩救了许多人）","Section B 1b","Unit 5 Nature’s Temper"],["u7garden","The Secret Garden（秘密花园）","Section B 1b","Unit 7 A Good Read"]]}};
+
+/* ===== 活页库：复刻活页课本的「册 → 节 → 活页 → 实验/原页」===== */
+var LS = {st:'j', bid:'', q:''};
+var LSN = {math:'数学',chinese:'语文',english:'英语',physics:'物理',chemistry:'化学',biology:'生物',geography:'地理',history:'历史',morality:'道德与法治',politics:'思想政治',science:'科学',ai:'AI 素养'};
+var LC = {chemistry:['#e8590c','#f0873f'],physics:['#3f7fd0','#6ba0e2'],math:['#a133c0','#c76be2'],
+  english:['#2f9e6f','#66c39a'],geography:['#0f8f86','#4fc0b2'],biology:['#5a8f29','#8fbe57'],
+  chinese:['#b03030','#d4664c'],history:['#8a6d3b','#bb9c66'],science:['#2f6fe0','#6aa0ee'],
+  politics:['#c2185b','#e0608f'],ai:['#4b5563','#7b8794'],art:['#7a5c9e','#a98bc9'],
+  music:['#0f7f9a','#54b0c8'],pe:['#b8651a','#e0994e']};
+function lvBookMeta(bid){
+  var k = KG_BOOKS.filter(function(b){ return b.id===bid; })[0] || null;
+  var L = (KG_LIVE[bid]||{L:[]}).L;
+  return {id:bid, t:(k&&k.t)||(KG_LIVE[bid]||{}).t||bid, s:(k&&k.s)||'chinese',
+          senior: k ? /必修|选择性必修/.test(String(k.t)) : false, n:L.length, L:L, src:k};
+}
+function lvAll(){
+  var ids = {}, out = [];
+  Object.keys(KG_LIVE).forEach(function(id){ ids[id]=1; });
+  KG_BOOKS.forEach(function(b){ if(ids[b.id]) return; ids[b.id]=1; });
+  Object.keys(ids).forEach(function(id){ out.push(lvBookMeta(id)); });
+  out.sort(function(a,b){ return a.s===b.s ? (a.senior-b.senior) || a.t.localeCompare(b.t,'zh') : a.s.localeCompare(b.s); });
+  return out;
+}
+function lvPageOf(bid, sec){
+  var k = KG_BOOKS.filter(function(b){ return b.id===bid; })[0];
+  if(!k || !sec) return 0;
+  var core = bkCore(sec);
+  if(core.length < 2) return 0;
+  for(var i=0;i<k.ch.length;i++){
+    var ch = k.ch[i], cc = bkCore(ch.t);
+    if(cc && (cc.indexOf(core)>=0 || core.indexOf(cc)>=0) && Math.abs(cc.length-core.length)<12) return ch.p;
+    var ss = ch.s||[];
+    for(var j=0;j<ss.length;j++){
+      var c2 = bkCore(ss[j][0]);
+      if(c2 && (c2.indexOf(core)>=0 || core.indexOf(c2)>=0) && Math.abs(c2.length-core.length)<12) return ss[j][1];
+    }
+  }
+  for(var i2=0;i2<k.ch.length;i2++){
+    var c3 = bkCore(k.ch[i2].t);
+    if(c3 && c3.indexOf(core)>=0) return k.ch[i2].p;
+  }
+  return 0;
+}
+function lvCourseAt(bid, page){
+  if(!page || typeof LAB_PAGE==='undefined') return '';
+  var hit = '';
+  Object.keys(LAB_PAGE).forEach(function(c){
+    var a = LAB_PAGE[c];
+    if(a[0]===bid && Math.abs(a[1]-page)<=3) hit = c;
+  });
+  return hit;
+}
+function lvOpen(){
+  var d = document.getElementById('liveDlg');
+  lvDraw();
+  if(d.showModal) d.showModal(); else d.setAttribute('open','');
+  var q = document.getElementById('lvQ');
+  if(q) setTimeout(function(){ q.focus(); }, 60);
+}
+function lvDraw(){ try{ lvDraw2(); }catch(e){ window.__lvErr = String(e&&e.stack||e); console.error('LV',e&&e.stack||e); } }
+function lvDraw2(){
+  var body = document.getElementById('lvsBody'), tip = document.getElementById('lvTip');
+  var all = lvAll();
+  var pool = all.filter(function(b){ return LS.st==='all' ? true : (b.senior === (LS.st==='s')); });
+  if(LS.q){
+    var q = LS.q.trim().toLowerCase();
+    var rows = [];
+    pool.forEach(function(b){
+      b.L.forEach(function(x){
+        if((x[1]+' '+(x[3]||'')+' '+(x[2]||'')+' '+b.t).toLowerCase().indexOf(q)>=0) rows.push({b:b,x:x});
+      });
+    });
+    tip.textContent = '搜到 '+rows.length+' 张活页';
+    body.innerHTML = rows.length ? rows.slice(0,120).map(function(r){
+      return lvRow(r.b, r.x);
+    }).join('') : '<div class="lv-empty">没搜到，换个词试试：电解水 / 凸透镜 / 空气 / 金属</div>';
+    return;
+  }
+  if(LS.bid){
+    var b = pool.filter(function(z){ return z.id===LS.bid; })[0] || lvBookMeta(LS.bid);
+    tip.textContent = b.t + '：'+b.L.length+' 张活页';
+    var groups = {}, order = [];
+    b.L.forEach(function(x){
+      var s = x[3]||'其他';
+      if(!groups[s]){ groups[s]=[]; order.push(s); }
+      groups[s].push(x);
+    });
+    var html = '<div class="lv-back"><button id="lvsBack">← 回书架</button><span style="font-size:12.5px;color:var(--muted)">'+b.t+'</span></div>';
+    order.forEach(function(s){
+      html += '<div class="lv-sec">'+s+'</div>';
+      groups[s].forEach(function(x){ html += lvRow(b, x); });
+    });
+    body.innerHTML = html;
+    var bk = document.getElementById('lvsBack');
+    if(bk) bk.addEventListener('click', function(){ LS.bid=''; lvDraw(); });
+    return;
+  }
+  var sum = pool.reduce(function(a,b){ return a+b.n; },0);
+  tip.textContent = pool.length+' 册 · '+sum+' 张活页（人教版）';
+  var bySub = {}, subOrder = [];
+  pool.forEach(function(b){ if(!bySub[b.s]){ bySub[b.s]=[]; subOrder.push(b.s); } bySub[b.s].push(b); });
+  var shelfHtml = '';
+  subOrder.forEach(function(sid){
+    shelfHtml += '<div class="lv-sec">'+(LSN[sid]||sid)+' · '+bySub[sid].length+' 册</div><div class="lv-shelf">'
+      + bySub[sid].map(function(b){
+    var c = LC[b.s]||LC.chinese;
+    return '<button class="lv-bk" data-bid="'+b.id+'">'
+      + '<div class="lv-cv" style="background:linear-gradient(150deg,'+c[0]+','+c[1]+')">'
+      +   '<div class="pub">人教版 · 活页课本</div>'
+      +   '<div class="nm">'+b.t+'</div>'
+      +   '<div class="tag">'+(b.senior?'高中':'义务教育')+'</div>'
+      + '</div>'
+      + '<div class="lv-meta"><span><b>'+b.n+'</b> 张活页</span><span>'+(LSN[b.s]||'')+'</span></div>'
+      + '</button>';
+    }).join('') + '</div>';
+  });
+  body.innerHTML = shelfHtml;
+  Array.prototype.forEach.call(body.querySelectorAll('[data-bid]'), function(el){
+    el.addEventListener('click', function(){ LS.bid = el.getAttribute('data-bid'); LS.q=''; document.getElementById('lvQ').value=''; lvDraw(); });
+  });
+}
+function lvTitleOf(c){
+  if(!c || !LAB_COURSES || !LAB_COURSES.length) return '';
+  for(var q=0;q<LAB_COURSES.length;q++){ var it=LAB_COURSES[q]; if(it && it.id===c) return it.title||''; }
+  return '';
+}
+function lvRow(b, x){
+  var page = lvPageOf(b.id, x[3]);
+  var c = lvCourseAt(b.id, page);
+  var ttl = lvTitleOf(c);
+  var btns = (c ? '<button class="lab" data-lab="'+c+'">进实验</button>' : '')
+           + (page ? '<button class="pg" data-bk="'+b.id+'" data-pg="'+page+'">课本 P'+page+'</button>' : '');
+  return '<div class="lv-item"><span class="fig">'+(x[2]||'活页')+'</span>'
+    + '<span class="tt">'+x[1]+'<small>'+b.t+(ttl?' · 对应实验「'+ttl+'」':'')+'</small></span>'
+    + '<span class="go">'+(btns||'<button class="pg" disabled style="opacity:.5">暂无</button>')+'</span></div>';
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-lab],[data-bk],[data-st]') : null;
+  if(!t) return;
+  if(t.hasAttribute('data-st')){
+    LS.st = t.getAttribute('data-st'); LS.bid=''; LS.q='';
+    Array.prototype.forEach.call(document.querySelectorAll('#lvsStg button'), function(b){ b.classList.toggle('on', b===t); });
+    var q = document.getElementById('lvQ'); if(q) q.value='';
+    lvDraw(); return;
+  }
+  if(t.hasAttribute('data-lab')){
+    var c = t.getAttribute('data-lab');
+    var d = document.getElementById('liveDlg'); if(d && d.open) d.close();
+    if(typeof openLab==='function'){ try{ LAB.def = true; }catch(_e){} for(var i=0;i<LAB_COURSES.length;i++){ var it=LAB_COURSES[i]; if(it && it.id===c){ if(typeof labSetCourse==='function') labSetCourse(i); else LAB.i=i; break; } } openLab(); }
+    return;
+  }
+  if(t.hasAttribute('data-bk')){
+    var bid = t.getAttribute('data-bk'), pg = +t.getAttribute('data-pg');
+    var d2 = document.getElementById('liveDlg'); if(d2 && d2.open) d2.close();
+    if(typeof pageOpen==='function') pageOpen(bid, pg);
+    return;
+  }
+});
+document.addEventListener('input', function(e){
+  if(e.target && e.target.id==='lvQ'){ LS.q = e.target.value; LS.bid=''; lvDraw(); }
+});
+document.addEventListener('keydown', function(e){
+  var ov = document.getElementById('pgOv'); if(!ov) return;
+  var t = e.target && e.target.tagName;
+  if(t==='INPUT' || t==='SELECT' || t==='TEXTAREA') return;
+  if(e.key==='Escape'){ var x=document.getElementById('pgX'); if(x) x.click(); }
+  else if(e.key==='ArrowRight'){ var n=document.getElementById('pgNext'); if(n) n.click(); }
+  else if(e.key==='ArrowLeft'){ var pr=document.getElementById('pgPrev'); if(pr) pr.click(); }
+});
+
+var PT_EL = [[1,"H","氢","m",1,1],[2,"He","氦","n",1,18],[3,"Li","锂","a",2,1],[4,"Be","铍","b",2,2],[5,"B","硼","s",2,13],[6,"C","碳","m",2,14],[7,"N","氮","m",2,15],[8,"O","氧","m",2,16],[9,"F","氟","h",2,17],[10,"Ne","氖","n",2,18],[11,"Na","钠","a",3,1],[12,"Mg","镁","b",3,2],[13,"Al","铝","o",3,13],[14,"Si","硅","s",3,14],[15,"P","磷","m",3,15],[16,"S","硫","m",3,16],[17,"Cl","氯","h",3,17],[18,"Ar","氩","n",3,18],[19,"K","钾","a",4,1],[20,"Ca","钙","b",4,2],[21,"Sc","钪","t",4,3],[22,"Ti","钛","t",4,4],[23,"V","钒","t",4,5],[24,"Cr","铬","t",4,6],[25,"Mn","锰","t",4,7],[26,"Fe","铁","t",4,8],[27,"Co","钴","t",4,9],[28,"Ni","镍","t",4,10],[29,"Cu","铜","t",4,11],[30,"Zn","锌","t",4,12],[31,"Ga","镓","o",4,13],[32,"Ge","锗","s",4,14],[33,"As","砷","s",4,15],[34,"Se","硒","m",4,16],[35,"Br","溴","h",4,17],[36,"Kr","氪","n",4,18],[37,"Rb","铷","a",5,1],[38,"Sr","锶","b",5,2],[39,"Y","钇","t",5,3],[40,"Zr","锆","t",5,4],[41,"Nb","铌","t",5,5],[42,"Mo","钼","t",5,6],[43,"Tc","锝","t",5,7],[44,"Ru","钌","t",5,8],[45,"Rh","铑","t",5,9],[46,"Pd","钯","t",5,10],[47,"Ag","银","t",5,11],[48,"Cd","镉","t",5,12],[49,"In","铟","o",5,13],[50,"Sn","锡","o",5,14],[51,"Sb","锑","s",5,15],[52,"Te","碲","s",5,16],[53,"I","碘","h",5,17],[54,"Xe","氙","n",5,18],[55,"Cs","铯","a",6,1],[56,"Ba","钡","b",6,2],[57,"La","镧","f",9,3],[58,"Ce","铈","f",9,4],[59,"Pr","镨","f",9,5],[60,"Nd","钕","f",9,6],[61,"Pm","钷","f",9,7],[62,"Sm","钐","f",9,8],[63,"Eu","铕","f",9,9],[64,"Gd","钆","f",9,10],[65,"Tb","铽","f",9,11],[66,"Dy","镝","f",9,12],[67,"Ho","钬","f",9,13],[68,"Er","铒","f",9,14],[69,"Tm","铥","f",9,15],[70,"Yb","镱","f",9,16],[71,"Lu","镥","f",9,17],[72,"Hf","铪","t",6,4],[73,"Ta","钽","t",6,5],[74,"W","钨","t",6,6],[75,"Re","铼","t",6,7],[76,"Os","锇","t",6,8],[77,"Ir","铱","t",6,9],[78,"Pt","铂","t",6,10],[79,"Au","金","t",6,11],[80,"Hg","汞","t",6,12],[81,"Tl","铊","o",6,13],[82,"Pb","铅","o",6,14],[83,"Bi","铋","o",6,15],[84,"Po","钋","s",6,16],[85,"At","砹","h",6,17],[86,"Rn","氡","n",6,18],[87,"Fr","钫","a",7,1],[88,"Ra","镭","b",7,2],[89,"Ac","锕","f",10,3],[90,"Th","钍","f",10,4],[91,"Pa","镤","f",10,5],[92,"U","铀","f",10,6],[93,"Np","镎","f",10,7],[94,"Pu","钚","f",10,8],[95,"Am","镅","f",10,9],[96,"Cm","锔","f",10,10],[97,"Bk","锫","f",10,11],[98,"Cf","锎","f",10,12],[99,"Es","锿","f",10,13],[100,"Fm","镄","f",10,14],[101,"Md","钔","f",10,15],[102,"No","锘","f",10,16],[103,"Lr","铹","f",10,17],[104,"Rf","","t",7,4],[105,"Db","","t",7,5],[106,"Sg","","t",7,6],[107,"Bh","","t",7,7],[108,"Hs","","t",7,8],[109,"Mt","","t",7,9],[110,"Ds","","t",7,10],[111,"Rg","","t",7,11],[112,"Cn","","t",7,12],[113,"Nh","","o",7,13],[114,"Fl","","o",7,14],[115,"Mc","","o",7,15],[116,"Lv","","o",7,16],[117,"Ts","","h",7,17],[118,"Og","","n",7,18]];
+/* ===== 课外拓展：有册即显、无册灰显的学科位 ===== */
+var EXTRA_SUBS = [
+  {id:"japanese", n:"日语"}, {id:"russian", n:"俄语"}, {id:"music", n:"音乐"},
+  {id:"pe", n:"体育与健康"}, {id:"art", n:"美术"}, {id:"film", n:"影视"},
+  {id:"drama", n:"戏剧"}, {id:"dance", n:"舞蹈"}
+];
+function extraBookCount(id){
+  var n = 0;
+  try{ (KG_BOOKS||[]).forEach(function(b){ if(b.s === id) n++; }); }catch(e){}
+  return n;
+}
+/* ===== 元素周期表：渲染与交互 ===== */
+var PT_CAT = {a:'碱金属',b:'碱土金属',f:'镧系/锕系',t:'过渡金属',o:'主族金属',s:'类金属',m:'非金属',h:'卤素',n:'稀有气体'};
+function ptDraw(){
+  var g = document.getElementById('ptGrid'); if(!g) return;
+  var html = '';
+  PT_EL.forEach(function(e){
+    var z=e[0], sym=e[1], nm=e[2], cat=e[3], r=e[4], c=e[5];
+    html += '<div class="pt-c pt-'+cat+'" data-z="'+z+'" style="grid-row:'+r+';grid-column:'+c+'">'
+      + '<i>'+z+'</i><b>'+sym+'</b><small>'+(nm||'—')+'</small></div>';
+  });
+  g.innerHTML = html;
+  var lg = document.getElementById('ptLegend');
+  if(lg && !lg.dataset.done){
+    lg.dataset.done = '1';
+    lg.innerHTML = Object.keys(PT_CAT).map(function(k){
+      return '<span><i class="pt-'+k+'"></i>'+PT_CAT[k]+'</span>';
+    }).join('');
+  }
+}
+function ptOpen(){
+  ptDraw();
+  var d = document.getElementById('ptDlg');
+  if(d.showModal) d.showModal(); else d.setAttribute('open','');
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-pt],[data-z]') : null;
+  if(!t) return;
+  if(t.hasAttribute('data-pt')){ ptOpen(); return; }
+  if(t.hasAttribute('data-z')){
+    var z = +t.getAttribute('data-z');
+    var el = null; for(var i=0;i<PT_EL.length;i++) if(PT_EL[i][0]===z){ el=PT_EL[i]; break; }
+    if(!el) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#ptGrid .pt-c'), function(c){ c.classList.remove('on'); });
+    t.classList.add('on');
+    var box = document.getElementById('ptDetail'); if(!box) return;
+    box.innerHTML = '<b style="font-size:15px">'+el[1]+'</b>'
+      + (el[2] ? ' · '+el[2] : ' · 超重元素（暂无中文名）')
+      + ' <span style="color:var(--muted)">原子序数 '+el[0]+' · '+PT_CAT[el[3]]+'</span>';
+  }
+});
+
+
+/* ===== 实验活页书架：33 门课当活页排，点卡进实验台 ===== */
+var SHF = {st:'all', q:''};
+function shfBookTitle(bid, c){
+  try{
+    var k = (KG_BOOKS||[]).filter(function(b){ return b.id === bid; })[0];
+    if(k) return k.t;
+  }catch(e){}
+  return (c.sub || '') + ' ' + (c.book || '');
+}
+function shfFig(bid, page){
+  if(!bid || !page) return '';
+  var L = (KG_LIVE[bid] || {}).L || [];
+  var best = '', gap = 99;
+  for(var i=0;i<L.length;i++){
+    var p = lvPageOf(bid, L[i][3]);
+    if(!p) continue;
+    var d = Math.abs(p - page);
+    if(d < gap){ gap = d; best = L[i][2] || ''; }
+  }
+  return gap <= 4 ? best : '';
+}
+function shfData(){
+  var map = {}, order = [];
+  LAB_COURSES.forEach(function(c, i){
+    var lp = (typeof LAB_PAGE !== 'undefined' && LAB_PAGE[c.id]) || null;
+    var bid = lp ? lp[0] : '';
+    var page = lp ? lp[1] : 0;
+    var key = bid || ('none-' + (c.sub || ''));
+    if(!map[key]){ map[key] = { bid:bid, title: bid ? shfBookTitle(bid, c) : ('未挂课本 · ' + (c.sub || '其他')), sub:c.sub, list:[] }; order.push(key); }
+    map[key].list.push({ i:i, c:c, page:page, fig:shfFig(bid, page) });
+  });
+  var SUBO = { '化学':0, '物理':1, '生物':2, '科学':3, '数学':4 };
+  var out = order.map(function(k){ return map[k]; });
+  out.sort(function(a, b){
+    var na = a.bid ? 0 : 1, nb = b.bid ? 0 : 1;
+    if(na !== nb) return na - nb;
+    var sa = SUBO[a.sub], sb = SUBO[b.sub];
+    if(sa == null) sa = 9; if(sb == null) sb = 9;
+    if(sa !== sb) return sa - sb;
+    var ha = /必修|选择性必修/.test(a.title) ? 1 : 0;
+    var hb = /必修|选择性必修/.test(b.title) ? 1 : 0;
+    if(ha !== hb) return ha - hb;
+    return a.title.localeCompare(b.title, 'zh');
+  });
+  return out;
+}
+function shfOpen(){
+  shfDraw();
+  var d = document.getElementById('shfDlg');
+  if(d.showModal) d.showModal(); else d.setAttribute('open','');
+}
+function shfDraw(){
+  var body = document.getElementById('shfBody'); if(!body) return;
+  var q = (SHF.q || '').trim().toLowerCase();
+  var books = shfData();
+  var html = '', total = 0;
+  books.forEach(function(b){
+    var list = b.list.filter(function(x){
+      var senior = /必修|选择性必修/.test(b.title);
+      if(SHF.st === 'j' && senior) return false;
+      if(SHF.st === 's' && !senior) return false;
+      if(!q) return true;
+      var hay = (x.c.title + ' ' + b.title + ' ' + (x.c.locate||'') + ' ' + x.fig + ' ' + x.c.id).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    if(!list.length) return;
+    total += list.length;
+    html += '<div class="shf-bk-h"><b>' + b.title + '</b><span>' + (list.length) + ' 门</span></div><div class="shf-grid">';
+    list.forEach(function(x){
+      var c = x.c;
+      var color = (LC[(/化学/.test(b.sub)?'chemistry':/物理/.test(b.sub)?'physics':/生物/.test(b.sub)?'biology':/数学/.test(b.sub)?'math':'science')] || LC.science)[0];
+      html += '<button class="shf-c" data-ci="' + x.i + '" style="border-left-color:' + color + '">'
+        + '<span class="t">' + c.title + '</span>'
+        + '<span class="m">' + (c.locate || (b.title + ' · ' + (c.book||''))) + '</span>'
+        + '<span class="r">'
+        + (x.fig ? '<i class="fig">' + x.fig + '</i>' : '')
+        + (x.page ? '<i>P' + x.page + '</i>' : '')
+        + '<i>' + ((c.steps||[]).length) + ' 步</i>'
+        + '<i>' + ((c.bench||[]).length) + ' 件器材</i>'
+        + '</span></button>';
+    });
+    html += '</div>';
+  });
+  body.innerHTML = html || '<div class="shf-empty">没搜到，换个词试试：电解水 / 凸透镜 / 制取</div>';
+  var tip = document.getElementById('shfQ');
+  if(tip && !tip.dataset.bound){
+    tip.dataset.bound = '1';
+    tip.addEventListener('input', function(){ SHF.q = tip.value; shfDraw(); });
+  }
+}
+function shfGo(i){
+  try{ LAB.def = true; }catch(e){}
+  var d = document.getElementById('shfDlg');
+  if(d && d.open) d.close();
+  if(typeof labSetCourse === 'function') labSetCourse(i); else LAB.i = i;
+  if(typeof openLab === 'function') openLab();
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-ci],[data-sst]') : null;
+  if(!t) return;
+  if(t.hasAttribute('data-sst')){
+    SHF.st = t.getAttribute('data-sst');
+    Array.prototype.forEach.call(document.querySelectorAll('#shfStage button'), function(b){ b.classList.toggle('on', b === t); });
+    shfDraw(); return;
+  }
+  if(t.hasAttribute('data-ci')) shfGo(Number(t.getAttribute('data-ci')));
+});
+
 var LAB_PAGE = {
   candle: ["huaxue-9s", 20], air: ["huaxue-9s", 36], o2prep: ["huaxue-9s", 49], o2prop: ["huaxue-9s", 44],
   electrolysis: ["huaxue-9s", 97], diffusion: ["huaxue-9s", 62], mass: ["huaxue-9s", 116],
@@ -7632,7 +8166,7 @@ function lvPaintHead(c){
   var run = $("lvRun");
   run.className = "lv-chip " + (LAB.demo ? "cur" : (placed >= c.bench.length ? "ok" : "warn"));
   run.innerHTML = "<i></i>" + (LAB.demo ? "自动演示中" : (placed >= c.bench.length ? "已搭齐" : "待搭台"));
-  $("labSkin").textContent = { "skin-dark": "暗场", "skin-blue": "蓝图", "skin-iso": "亮台" }[LAB.skin] || "暗场";
+  $("labSkin").textContent = { "skin-dark": "暗场", "skin-blue": "蓝图", "skin-iso": "亮台", "skin-xz": "宣纸" }[LAB.skin] || "暗场";
   $("lvSkinTag").textContent = $("labSkin").textContent;
   $("labDemo").textContent = LAB.demo ? "⏸ 暂停" : "▶ 自动播放";
   $("labPrev").disabled = LAB.step <= 0;
@@ -8105,6 +8639,29 @@ function l3init(){
   });
   var apron = new THREE.Mesh(new THREE.BoxGeometry(6.1, .28, 3.3), new THREE.MeshStandardMaterial({ color: 0xdde4ec, roughness: .8 }));
   apron.position.y = -.14; apron.name = "bench"; L3.scene.add(apron);
+
+  /* ===== 宣纸皮肤：3D 台面同步换纸 ===== */
+  window.L3_WARM = { 0x5d6b7c: 0xC9BCA6, 0x8d99a8: 0xDCCEB6, 0x18202a: 0xEDE4D2,
+                     0x9aa6b4: 0xB9AC96, 0x4b5663: 0xA99C86, 0xdde4ec: 0xF1E9D8 };
+  window.l3SkinApply = function(){
+    try{
+      var wrap = document.getElementById("labWrap");
+      var paper = /skin-xz/.test(wrap ? wrap.className : "");
+      if(L3.__bg0 == null) L3.__bg0 = (L3.scene.background && L3.scene.background.getHex) ? L3.scene.background.getHex() : 0x1a2029;
+      L3.scene.background = new THREE.Color(paper ? 0xF4EFE4 : L3.__bg0);
+      L3.scene.traverse(function(o){
+        var m = o.material;
+        if(!m || !m.color || o.name !== "bench") return;
+        if(o.userData.c0 == null) o.userData.c0 = m.color.getHex();
+        var base = o.userData.c0, warm = window.L3_WARM[base];
+        m.color.setHex(paper ? (warm != null ? warm : base) : base);
+        m.needsUpdate = true;
+      });
+      L3.paper = paper;
+      window.__l3 = { paper: paper };
+    }catch(e){ window.__l3Err = String(e && e.message || e); }
+  };
+  window.l3SkinApply();
 
   // 天平
   // 台面三区：反应区（前）、支架区（左后）、试剂区（右后），按实验操作规范布置
@@ -9391,6 +9948,7 @@ function lab3dOn(){
 }
 
 function lab3dSync(){
+  if(window.l3SkinApply) window.l3SkinApply();
   var on = lab3dOn();
   var cv = l3cv();
   var c2 = $("labCanvas");
@@ -9416,7 +9974,9 @@ setTimeout(function(){
     var d = $("labDlg");
     if(d && d.open) d.close();
     LAB.open = false;
+    LAB.demo = false;
     if(window.L3 && L3.raf){ cancelAnimationFrame(L3.raf); L3.raf = 0; }
+    setTimeout(function(){ if(typeof shfOpen === "function") shfOpen(); }, 60);
   };
 }, 0);
 document.addEventListener("keydown", function(e){
@@ -9859,16 +10419,30 @@ function labFit(){
   if(!LAB.zoomLock) LAB.cam.zoom = Math.max(.42, Math.min(1.5, r.width / 760));
 }
 function labBackdrop(ctx){
-  var W = LAB.W, H = LAB.H, dark = LAB.skin === "skin-dark", blue = LAB.skin === "skin-blue";
+  var W = LAB.W, H = LAB.H, dark = LAB.skin === "skin-dark", blue = LAB.skin === "skin-blue", xz = LAB.skin === "skin-xz";
   var g = ctx.createLinearGradient(0, 0, 0, H);
   if(dark){ g.addColorStop(0, "#232a35"); g.addColorStop(.55, "#1a2029"); g.addColorStop(1, "#0e1218"); }
   else if(blue){ g.addColorStop(0, "#f2f7fd"); g.addColorStop(1, "#dbe7f5"); }
+  else if(xz){ g.addColorStop(0, "#F7F2E7"); g.addColorStop(.55, "#F4EFE4"); g.addColorStop(1, "#E8DFCC"); }
   else { g.addColorStop(0, "#fbfaf6"); g.addColorStop(1, "#e6e9ee"); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   var rg = ctx.createRadialGradient(W * .5, LAB.cy - 90, 30, W * .5, LAB.cy - 60, W * .72);
-  rg.addColorStop(0, dark ? "rgba(96,148,200,.20)" : "rgba(255,255,255,.85)");
+  rg.addColorStop(0, dark ? "rgba(96,148,200,.20)" : (xz ? "rgba(255,252,244,.92)" : "rgba(255,255,255,.85)"));
   rg.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  if(xz){
+    /* 宣纸：四边朱砂细线 + 底部石青水线 */
+    ctx.save();
+    ctx.strokeStyle = "rgba(168,54,42,.30)"; ctx.lineWidth = 1;
+    ctx.strokeRect(8.5, 8.5, W - 17, H - 17);
+    ctx.strokeStyle = "rgba(168,54,42,.14)"; ctx.lineWidth = 1;
+    ctx.strokeRect(13.5, 13.5, W - 27, H - 27);
+    var lg = ctx.createLinearGradient(0, H - 46, 0, H);
+    lg.addColorStop(0, "rgba(46,90,106,0)");
+    lg.addColorStop(1, "rgba(46,90,106,.10)");
+    ctx.fillStyle = lg; ctx.fillRect(0, H - 46, W, 46);
+    ctx.restore();
+  }
 }
 function labDraw(){
   if(lab3dOn()){ lab3dSync(); return; }
@@ -9881,6 +10455,11 @@ function labDraw(){
   (c.params || []).forEach(function(x){ p[x.k] = labParam(x.k); });
   c.scene(G, LAB.step, p, performance.now());
   LAB.dl.sort(function(a, b){ return b.z - a.z; }).forEach(function(d){ d.fn(); });
+  if(LAB.skin === "skin-xz"){
+    ctx.save(); ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = "rgba(245,236,218,.34)"; ctx.fillRect(0, 0, LAB.W, LAB.H);
+    ctx.restore();
+  }
 
   var small = LAB.W < 620;
   var fs = Math.round((LAB.proj ? 15 : 13.5) * (small ? .92 : 1));
@@ -9978,9 +10557,10 @@ function initLab(){
   $("lvPick").onclick = function(){ $("lvPicker").classList.toggle("on"); };
   $("lvPicker").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("on"); });
   $("labSkin").onclick = function(){
-    var order = ["skin-dark", "skin-blue", "skin-iso"];
+    var order = ["skin-dark", "skin-blue", "skin-iso", "skin-xz"];
     LAB.skin = order[(order.indexOf(LAB.skin) + 1) % order.length];
     $("labWrap").className = "labv " + LAB.skin + (LAB.proj ? " proj" : "") + (LAB.left ? "" : " fold");
+    if(window.l3SkinApply) window.l3SkinApply();
     labPaint(); labDraw();
   };
   $("labProj").onclick = function(){
@@ -10038,7 +10618,7 @@ function initLab(){
     if(LAB.raf) cancelAnimationFrame(LAB.raf);
   });
   var nav = $("navLab");
-  if(nav) nav.onclick = openLab;
+  if(nav) nav.onclick = function(){ if(typeof shfOpen === "function") shfOpen(); else openLab(); };
   var rt = null;
   function refit(){ if(!LAB.open) return; clearTimeout(rt); rt = setTimeout(function(){ labFit(); labDraw(); }, 90); }
   window.addEventListener("resize", refit);
@@ -10749,7 +11329,124 @@ if(document.readyState === "loading"){
 } else {
   boot();
 }
+
+/* ================= 教材书库 ================= */
+
+/* 人教版电子课本：我的册号 → 人教书号 + 封面（2026-12-15 抓自 jc.pep.com.cn） */
+var BOOK_PEP = {"huaxue-9s":{"p":"1342001301241","c":"https://jc.pep.com.cn/xsys/hx/202210/W020260825350906090541.jpg","x":"义教"},"huaxue-9x":{"p":"1342001302241","c":"https://jc.pep.com.cn/xsys/hx/202302/W020250225532260043451.jpg","x":"义教"},"huaxue-hs1":{"p":"1442001121191","c":"https://jc.pep.com.cn/xsys/hx/202210/W020240906605127698364.jpg","x":"高中"},"huaxue-hs2":{"p":"1442001122191","c":"https://jc.pep.com.cn/xsys/hx/202210/W020240906605302203652.jpg","x":"高中"},"huaxue-hsx1":{"p":"1442001131201","c":"https://jc.pep.com.cn/xsys/hx/202210/W020240906605485324957.jpg","x":"高中"},"huaxue-hsx2":{"p":"1442001132201","c":"https://jc.pep.com.cn/xsys/hx/202210/W020240906605689803591.jpg","x":"高中"},"huaxue-hsx3":{"p":"1442001133201","c":"https://jc.pep.com.cn/xsys/hx/202210/W020240906605880761701.jpg","x":"高中"},"wuli-8s":{"p":"1341001201241","c":"https://jc.pep.com.cn/xsys/wl/202210/W020260825350307359890.jpg","x":"义教"},"wuli-8x":{"p":"1341001202241","c":"https://jc.pep.com.cn/xsys/wl/202302/W020250225531805951766.jpg","x":"义教"},"wuli-9":{"p":"1341001303251","c":"https://jc.pep.com.cn/xsys/wl/202210/W020260825350616549929.jpg","x":"义教"},"wuli-hs1":{"p":"1441001121191","c":"https://jc.pep.com.cn/xsys/wl/202210/W020240906603831544059.jpg","x":"高中"},"wuli-hs2":{"p":"1441001122191","c":"https://jc.pep.com.cn/xsys/wl/202210/W020240906604040209742.jpg","x":"高中"},"wuli-hs3":{"p":"1441001123191","c":"https://jc.pep.com.cn/xsys/wl/202210/W020240906604265037386.jpg","x":"高中"},"wuli-hsx1":{"p":"1441001127201","c":"https://jc.pep.com.cn/xsys/wl/202210/W020240906604462374794.jpg","x":"高中"},"wuli-hsx2":{"p":"1441001128201","c":"https://jc.pep.com.cn/xsys/wl/202210/W020240906604653379899.jpg","x":"高中"},"wuli-hsx3":{"p":"1441001129201","c":"https://jc.pep.com.cn/xsys/wl/202210/W020240906604840702977.jpg","x":"高中"},"shuxue-7s":{"p":"1321001101241","c":"https://jc.pep.com.cn/xsys/sx/202210/W020260824541572393807.jpg","x":"义教"},"shuxue-7x":{"p":"1321001102241","c":"https://jc.pep.com.cn/xsys/sx/202302/W020250225510227931705.jpg","x":"义教"},"shuxue-8s":{"p":"1321001201251","c":"https://jc.pep.com.cn/xsys/sx/202210/W020260824578058391564.jpg","x":"义教"},"shuxue-8x":{"p":"1321001202251","c":"https://jc.pep.com.cn/xsys/sx/202302/W020260206369981020498.jpg","x":"义教"},"shuxue-9s":{"p":"1321001301261","c":"https://jc.pep.com.cn/xsys/sx/202210/W020260821376334562134.jpg","x":"义教"},"yingyu-7s":{"p":"1312001101241","c":"https://jc.pep.com.cn/xsys/english/202210/W020260824580817591603.jpg","x":"义教"},"yingyu-7x":{"p":"1312001102241","c":"https://jc.pep.com.cn/xsys/english/202302/W020250225519755188852.jpg","x":"义教"},"yingyu-8s":{"p":"1312001201251","c":"https://jc.pep.com.cn/xsys/english/202210/W020260824581055221397.jpg","x":"义教"},"yingyu-8x":{"p":"1312001202251","c":"https://jc.pep.com.cn/xsys/english/202302/W020260206371589938397.jpg","x":"义教"},"yingyu-9s":{"p":"1312001303141","c":"https://jc.pep.com.cn/xsys/english/202210/W020240906469475721517.jpg","x":"义教"},"dili-7s":{"p":"1338001101241","c":"https://jc.pep.com.cn/xsys/dl/202210/W020260825354193155654.jpg","x":"义教"},"dili-7x":{"p":"1338001102241","c":"https://jc.pep.com.cn/xsys/dl/202302/W020250225533860628844.jpg","x":"义教"},"dili-8s":{"p":"1338001201251","c":"https://jc.pep.com.cn/xsys/dl/202210/W020260825354472487044.jpg","x":"义教"},"dili-8x":{"p":"1338001202251","c":"https://jc.pep.com.cn/xsys/dl/202302/W020260206367499965576.jpg","x":"义教"},"dili-bx1":{"p":"1438001121191","c":"https://jc.pep.com.cn/xsys/dl/202210/W020240906614320732308.jpg","x":"高中"},"dili-bx2":{"p":"1438001122191","c":"https://jc.pep.com.cn/xsys/dl/202210/W020240906614506160368.jpg","x":"高中"},"dili-xb1":{"p":"1438001131201","c":"https://jc.pep.com.cn/xsys/dl/202210/W020240906614690893497.jpg","x":"高中"},"dili-xb2":{"p":"1438001132201","c":"https://jc.pep.com.cn/xsys/dl/202210/W020240906614871399397.jpg","x":"高中"}};
+
+var BKL = { st: "义教", sub: "all" };
+var BKL_SUB = [["chemistry","化学"],["physics","物理"],["math","数学"],["english","英语"],["geography","地理"]];
+
+function bklOf(){
+  var out = [];
+  if(typeof KG_BOOKS === "undefined") return out;
+  KG_BOOKS.forEach(function(b){
+    var m = BOOK_PEP[b.id];
+    if(!m) return;
+    if(m.x !== BKL.st) return;
+    if(BKL.sub !== "all" && b.s !== BKL.sub) return;
+    out.push({ b: b, m: m });
+  });
+  return out;
+}
+function bklOpen(){
+  var d = document.getElementById("bkLibDlg");
+  if(!d) return;
+  if(BKL.st === "义教" && !bklOf().length) BKL.st = "高中";
+  bklDraw();
+  if(!d.open) d.showModal();
+}
+function bklDraw(){
+  var d = document.getElementById("bkLibDlg");
+  if(!d) return;
+  var stg = document.getElementById("bklStg");
+  if(stg) Array.prototype.forEach.call(stg.querySelectorAll("[data-st]"), function(el){
+    el.classList.toggle("on", el.getAttribute("data-st") === BKL.st);
+  });
+  var sub = document.getElementById("bklSub");
+  if(sub){
+    var counts = {};
+    (typeof KG_BOOKS !== "undefined" ? KG_BOOKS : []).forEach(function(b){
+      var m = BOOK_PEP[b.id]; if(!m || m.x !== BKL.st) return;
+      counts[b.s] = (counts[b.s] || 0) + 1;
+    });
+    var html = '<button class="bk-tab' + (BKL.sub === "all" ? " on" : "") + '" data-sub="all">全部</button>';
+    BKL_SUB.forEach(function(p){
+      var n = counts[p[0]] || 0;
+      if(!n) return;
+      html += '<button class="bk-tab' + (BKL.sub === p[0] ? " on" : "") + '" data-sub="' + p[0] + '">' + p[1] + " " + n + "</button>";
+    });
+    sub.innerHTML = html;
+  }
+  var list = bklOf();
+  var stat = document.getElementById("bklStat");
+  if(stat){
+    var js = list.filter(function(x){ return x.m.x === "义教"; }).length;
+    stat.textContent = BKL.st === "义教"
+      ? "义务教育（六三学制）· 人教版 · 共 " + list.length + " 册"
+      : "高中 · 人教版 · 共 " + list.length + " 册";
+  }
+  var g = document.getElementById("bklGrid");
+  if(!g) return;
+  if(!list.length){ g.innerHTML = '<div class="empty-note">这一学段在这个学科下还没有对上人教书号。</div>'; return; }
+  g.innerHTML = list.map(function(x){
+    var t = x.b.t || "";
+    var parts = t.split(" ");
+    var sub2 = parts.length > 1 ? parts[0] : "";
+    var vol = parts.length > 1 ? parts.slice(1).join(" ") : t;
+    var cover = x.m.c ? '<img src="' + x.m.c + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : "";
+    return '<div class="bkl-c">'
+      + '<div class="cv">' + cover + '<span class="ph">' + (sub2.charAt(0) || "书") + "</span></div>"
+      + '<div class="tx">' + sub2 + " " + vol + "</div>"
+      + '<div class="mt">人教版 · ' + (x.m.x === "义教" ? "六三学制" : "高中") + " · " + (x.b.n || "?") + " 页</div>"
+      + '<div class="ac">'
+      + '<button data-bklread="' + x.b.id + '|1">翻原页</button>'
+      + '<a href="https://book.pep.com.cn/' + x.m.p + '/" target="_blank" rel="noopener">在线读</a>'
+      + "</div></div>";
+  }).join("");
+}
+document.addEventListener("click", function(e){
+  var t = e.target && e.target.closest ? e.target : null;
+  if(!t) return;
+  var open = t.closest("[data-bklib]");
+  if(open){ e.preventDefault(); bklOpen(); return; }
+  var s = t.closest("#bklStg [data-st]");
+  if(s){ BKL.st = s.getAttribute("data-st"); if(BKL.sub !== "all" && !bklOf().length) BKL.sub = "all"; bklDraw(); return; }
+  var u = t.closest("#bklSub [data-sub]");
+  if(u){ BKL.sub = u.getAttribute("data-sub"); bklDraw(); return; }
+  var r = t.closest("[data-bklread]");
+  if(r){
+    var a = String(r.getAttribute("data-bklread") || "").split("|");
+    if(a.length === 2 && typeof pageOpen === "function") pageOpen(a[0], Number(a[1]));
+  }
+});
+
 })();
 </script>
+<!-- ===== 弹层：教材书库（人教电子课本 · 按学段学科分册） ===== -->
+<dialog id="bkLibDlg">
+  <div class="dlg-head">
+    <div>
+      <h3>教材书库</h3>
+      <p>人教版电子课本，按学段、学科分册。<b>手册页图</b>在包里时可直接翻原页；没带的点「在线读」去人教官网看原书。</p>
+    </div>
+    <button class="dlg-close" data-close="bkLibDlg" aria-label="关闭">×</button>
+  </div>
+  <div class="dlg-body">
+    <div class="bkl-top">
+      <div class="bk-tabs" id="bklStg" style="margin-bottom:0">
+        <button class="bk-tab on" data-st="义教">义务教育（六三）</button>
+        <button class="bk-tab" data-st="高中">高中</button>
+      </div>
+      <span class="bkl-ver">人教版</span>
+    </div>
+    <div class="bk-tabs" id="bklSub" style="margin-top:8px"></div>
+    <p class="bk-stat" id="bklStat"></p>
+    <div class="bkl-grid" id="bklGrid"></div>
+  </div>
+  <div class="dlg-foot"><button class="btn" data-close="bkLibDlg">关闭</button></div>
+</dialog>
+
 </body>
 </html>
