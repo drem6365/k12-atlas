@@ -1964,9 +1964,10 @@ function filteredTopics(){
 
 /* ================= 渲染：学科与筛选 ================= */
 function renderSubjectSelects(){
-  var html = DATA.subjects.map(function(s){
+  var html = '<optgroup label="已有学科">' + DATA.subjects.map(function(s){
     return '<option value="' + s.id + '"' + (s.id === S.subject ? " selected" : "") + '>' + esc(s.name) + '（' + s.count + '）</option>';
-  }).join("");
+  }).join("") + '</optgroup>'
+  + '<optgroup label="课外拓展"><option value="" disabled>日语 / 俄语 / 音乐 / 体育与健康 / 美术 / 影视 / 戏剧 / 舞蹈（暂无内容）</option></optgroup>';
   ELS.subjectTop.innerHTML = html;
   ELS.subjectLeft.innerHTML = html;
 }
@@ -2812,13 +2813,44 @@ function openBook(){
   var subs = [];
   KG_BOOKS.forEach(function(b){ if(subs.indexOf(b.s) < 0) subs.push(b.s); });
   BK.sub = BK.sub && subs.indexOf(BK.sub) >= 0 ? BK.sub : (subs.indexOf(S.subject) >= 0 ? S.subject : subs[0]);
-  $("bkSubs").innerHTML = subs.map(function(x){
-    return '<button class="bk-tab' + (x === BK.sub ? " on" : "") + '" data-s="' + x + '">' + (SUBJECT_NAMES[x] || x) + "</button>";
+
+  if(!$("bkStage")){
+    var sd = document.createElement("div");
+    sd.className = "bk-tabs";
+    sd.id = "bkStage";
+    sd.style.cssText = "margin-bottom:4px";
+    $("bkSubs").parentNode.insertBefore(sd, $("bkSubs"));
+    var tip = document.createElement("div");
+    tip.id = "bkStageTip";
+    tip.style.cssText = "font-size:11.5px;color:#8b939c;margin:0 0 6px";
+    $("bkSubs").parentNode.insertBefore(tip, $("bkSubs"));
+  }
+  if(!BK.stage) BK.stage = "义教";
+  var stages = [["义教", "义务教育（六三）"], ["高中", "高中"], ["全部", "全部"]];
+  $("bkStage").innerHTML = stages.map(function(x){
+    return '<button class="bk-tab' + (x[0] === BK.stage ? " on" : "") + '" data-st="' + x[0] + '">' + x[1] + "</button>";
   }).join("");
+  $("bkStage").querySelectorAll("[data-st]").forEach(function(el){
+    el.onclick = function(){ BK.stage = el.getAttribute("data-st"); BK.vol = null; openBook(); };
+  });
+  function stageOf(b){ return /必修/.test(String(b.t)) ? "高中" : "义教"; }
+  var stageVols = KG_BOOKS.filter(function(b){ return BK.stage === "全部" || stageOf(b) === BK.stage; });
+  var stageSubs = [];
+  stageVols.forEach(function(b){ if(stageSubs.indexOf(b.s) < 0) stageSubs.push(b.s); });
+  if(stageSubs.length && stageSubs.indexOf(BK.sub) < 0) BK.sub = stageSubs[0];
+  $("bkStageTip").textContent = (BK.stage === "全部" ? "义务教育 + 高中" : (BK.stage === "义教" ? "1–9 年级（六三学制）" : "必修 / 选择性必修"))
+    + " · 共 " + stageVols.length + " 册；日语、俄语、音乐、体育与健康、美术、影视、戏剧、舞蹈归入课外拓展，暂未接入。";
+
+  $("bkSubs").innerHTML = stageSubs.map(function(x){
+    return '<button class="bk-tab' + (x === BK.sub ? " on" : "") + '" data-s="' + x + '">' + (SUBJECT_NAMES[x] || x) + "</button>";
+  }).join("") + '<button class="bk-tab" data-ext="1" style="opacity:.55;border-style:dashed">课外拓展</button>';
   $("bkSubs").querySelectorAll("[data-s]").forEach(function(el){
     el.onclick = function(){ BK.sub = el.getAttribute("data-s"); BK.vol = null; openBook(); };
   });
-  var vols = KG_BOOKS.filter(function(b){ return b.s === BK.sub; });
+  $("bkSubs").querySelectorAll("[data-ext]").forEach(function(el){
+    el.onclick = function(){ if(typeof toast === "function") toast("日语、俄语、音乐、体育与健康、美术、影视、戏剧、舞蹈归入课外拓展，等有电子教材再接。"); };
+  });
+  var vols = KG_BOOKS.filter(function(b){ return b.s === BK.sub && (BK.stage === "全部" || stageOf(b) === BK.stage); });
   if(!BK.vol || !vols.some(function(b){ return b.id === BK.vol; })) BK.vol = vols[0] && vols[0].id;
   $("bkVol").innerHTML = vols.map(function(b){
     return '<option value="' + b.id + '"' + (b.id === BK.vol ? " selected" : "") + ">" + esc(b.t) + "（" + b.n + " 页）</option>";
