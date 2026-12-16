@@ -2910,8 +2910,10 @@ function pgLoad(b, p){
     if(k >= cands.length){
       $("pgMiss").style.display = "block";
       var pep = (typeof BOOK_PEP !== "undefined" && BOOK_PEP[b.id]) ? BOOK_PEP[b.id].p : "";
-      $("pgMiss").innerHTML = '<b style="color:#dbe6f2">这一页的扫描图还没存到本地</b><br>'
-        + '本地路径：<code style="color:#9fd0ff">books/' + b.id + '/hi/' + pgPad(p) + '.jpg</code><br>'
+      var remote = /^https?:/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+      $("pgMiss").innerHTML = '<b style="color:#dbe6f2">' + (remote ? '这一页的扫描图不在线上包里' : '这一页的扫描图还没存到本地') + '</b><br>'
+        + (remote ? '<span style="color:#7f93a6">网页是单文件发布，教材扫描页涉及版权，不随线上版一起分发；把同一份 HTML 放到本地、旁边放 <code style="color:#9fd0ff">books/</code> 文件夹即可翻原页。</span><br>'
+                  : '本地路径：<code style="color:#9fd0ff">books/' + b.id + '/hi/' + pgPad(p) + '.jpg</code><br>')
         + (pep ? '<a href="https://book.pep.com.cn/' + pep + '/" target="_blank" rel="noopener" '
             + 'style="display:inline-flex;align-items:center;gap:6px;margin:10px 0 8px;padding:8px 14px;border-radius:9px;'
             + 'background:#1d5f9e;color:#fff;font-weight:700;text-decoration:none">在人教官网读这一册</a><br>' : '')
