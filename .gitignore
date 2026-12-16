@@ -3,3 +3,4 @@
 _tools/__pycache__/
 *.pyc
 books/
+__pycache__/
