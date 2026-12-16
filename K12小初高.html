@@ -1391,6 +1391,45 @@ html,body{overflow-x:hidden;max-width:100%}
   #lvLegend{max-width:calc(100% - 96px)!important;font-size:11px!important;max-height:32px!important}
 }
 
+
+/* ===== v11 规范屏：实验目的 / 数据记录 / 考核与报告 / 安全提示 ===== */
+.lv-goal{background:linear-gradient(180deg,rgba(59,130,246,.10),rgba(59,130,246,.03));border:1px solid rgba(59,130,246,.28);border-radius:10px;padding:9px 11px;margin:0 0 12px;font-size:13.5px;line-height:1.65}
+.lv-goal b{color:#2563eb;font-weight:700;margin-right:4px}
+.lv-safelist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lv-safelist li{display:flex;gap:7px;align-items:flex-start;font-size:12.8px;line-height:1.55;background:rgba(239,68,68,.07);border-left:3px solid #ef4444;border-radius:6px;padding:6px 9px}
+.lv-safelist li i{font-style:normal;flex:0 0 auto}
+.lv-dtab{width:100%;border-collapse:collapse;font-size:12.6px;table-layout:fixed}
+.lv-dtab th,.lv-dtab td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:middle}
+.lv-dtab th{background:rgba(120,130,150,.10);font-weight:600;white-space:nowrap;width:auto}
+.lv-dtab td.n{white-space:nowrap;color:var(--muted-2)}
+.lv-dtab input{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;font:inherit;color:inherit;padding:2px 0;outline:none}
+.lv-dtab input:focus{border-bottom-color:#2563eb}
+.lv-dtab td.v{color:var(--muted-2);white-space:nowrap}
+.lv-qz{margin:0 0 10px}
+.lv-qz .q{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:0 0 7px;background:rgba(120,130,150,.04)}
+.lv-qz .q>p{margin:0 0 6px;font-size:13px;line-height:1.5}
+.lv-qz .o{display:flex;gap:6px;align-items:flex-start;font-size:12.6px;line-height:1.5;padding:3px 0;cursor:pointer}
+.lv-qz .o input{margin:2px 0 0}
+.lv-qz .res{font-size:12.4px;margin-top:5px;display:none}
+.lv-qz .res.on{display:block}
+.lv-qz .res.ok{color:#16a34a}
+.lv-qz .res.no{color:#dc2626}
+.lv-rep{margin-top:4px}
+.lv-rep textarea{width:100%;min-height:190px;border:1px solid var(--line);border-radius:8px;background:rgba(120,130,150,.05);color:inherit;font:12.4px/1.7 ui-monospace,Menlo,Consolas,monospace;padding:8px;resize:vertical}
+.lv-repbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.lv-repbar button{height:30px;padding:0 11px;border:1px solid var(--line);background:var(--panel,#fff);color:inherit;border-radius:8px;font-size:12.5px;cursor:pointer}
+.lv-repbar button.pri{background:#2563eb;border-color:#2563eb;color:#fff}
+.lv-repbar button:active{transform:translateY(1px)}
+.lv-scorebar{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12.6px;color:var(--muted-2)}
+.lv-scorebar b{color:#2563eb;font-size:15px}
+@media (max-width:560px){
+  .lv-dtab{font-size:12px}
+  .lv-dtab th,.lv-dtab td{padding:4px 5px}
+  .lv-goal{font-size:13px}
+}
+
+.lv-body.wide{max-height:min(58vh,660px)!important}
+@media (max-width:560px){ .lv-body.wide{max-height:min(48vh,560px)!important} }
 </style>
 </head>
 <body>
@@ -1937,6 +1976,7 @@ window.KG_DATA={"version":"v2026.12.11","subjects":[{"id":"math","name":"数学"
           <button data-tab="do" title="讲解屏">讲</button>
           <button data-tab="calc" title="计算屏">算</button>
           <button data-tab="exam" title="考法屏">考</button>
+          <button data-tab="spec" title="规范屏：目的·数据·安全·考核">规</button>
           <button class="lv-rail-x" id="lvExpand" title="展开左栏">›</button>
         </div>
         <div class="lv-panel">
@@ -1944,6 +1984,7 @@ window.KG_DATA={"version":"v2026.12.11","subjects":[{"id":"math","name":"数学"
             <button data-tab="do" class="on">讲解屏</button>
             <button data-tab="calc">计算屏</button>
             <button data-tab="exam">考法屏</button>
+            <button data-tab="spec">规范屏</button>
             <button class="fold" id="lvFold" title="收起左栏">‹ 收起</button>
           </div>
           <div class="lv-body" id="lvBody"></div>
@@ -8518,6 +8559,8 @@ function lvHudRefresh(){
 
 function lvPaintLeft(c, st){
   var body = $("lvBody");
+  body.classList.toggle("wide", LAB.tab === "spec");
+  if(LAB.tab === "spec"){ body.innerHTML = lvSpecHTML(c); return; }
   if(LAB.tab === "do"){
     var h = '<div class="lv-q">' + esc(c.q) + "</div>";
     h += '<div class="lv-sec"><h6>第 ' + (LAB.step + 1) + " 步 · " + esc(st.tag) + ' <span>' + esc(c.steps.length + " 步") + "</span></h6>";
@@ -12071,6 +12114,249 @@ document.addEventListener("click", function(e){
 window.addEventListener("hashchange", function(){ lbHash(); });
 var __INIT_HASH = location.hash;
 setTimeout(function(){ if(__INIT_HASH) lbHash(__INIT_HASH); }, 1100);
+
+/* ===== v11 规范屏：目的成句 / 数据记录表 / 安全提示 / 考核与报告 ===== */
+var LAB_SPEC = {
+  bioscope: { aim: "通过取镜、对光、调焦与换高倍物镜的操作，能说出显微镜五个部件的名称与作用，能用「目镜倍数×物镜倍数」算出放大倍数，并解释高倍镜下视野变暗、细胞变少的原因。",
+    safe: ["搬动显微镜要一手托镜座、一手握镜臂，禁止单手提镜筒。", "先低倍后高倍；镜筒下降时必须从侧面看着物镜，防止压碎玻片。", "换高倍后只能用细准焦螺旋，粗调一转就可能划伤镜头。"] },
+  air: { aim: "通过红磷燃烧消耗密闭容器内氧气的实验，能观察到水面上升约五分之一体积的现象，并据此得出「氧气约占空气体积 1/5」的结论，能说明剩余气体不燃烧、不支持燃烧。",
+    safe: ["红磷易燃，取用后立即盖紧试剂瓶，酒精灯用灯帽盖灭。", "装置必须冷却到室温再打开止水夹，否则进水体积偏小。", "点燃红磷后迅速塞紧塞子，防止白烟外逸与空气进入。"] },
+  o2prep: { aim: "通过加热高锰酸钾（或分解过氧化氢）制取氧气，能正确组装发生装置与收集装置，用带火星木条检验氧气，并说明试管口略向下倾斜、管口塞棉花的原因。",
+    safe: ["试管口必须略向下倾斜，防止冷凝水回流炸裂试管。", "用高锰酸钾时管口塞一团棉花，防止粉末进入导管。", "排水法收集完先撤导管再熄灯，防止水倒吸使试管炸裂。"] },
+  o2prop: { aim: "通过木炭、硫、铁丝在氧气中燃烧的三个对比实验，能描述各自的现象差异，写出三个反应的文字或符号表达式，并说明瓶底留水（或细沙）的作用。",
+    safe: ["铁丝燃烧实验瓶底必须预先留少量水或细沙，防止高温熔化物炸裂瓶底。", "硫燃烧产生刺激性气体，应在通风处进行并注意护目。", "取用铁丝时用坩埚钳，不要用手直接接触已加热的一端。"] },
+  mass: { aim: "通过碳酸钠与盐酸、铁钉与硫酸铜两组反应前后质量的称量，能说出质量守恒定律的内容，并能从原子种类、数目、质量不变的角度解释「总质量不变」的原因。",
+    safe: ["有气体生成的反应必须在密闭装置中称量，否则质量减小。", "盐酸有腐蚀性，溅到皮肤立即用大量水冲洗。", "托盘天平称量时左物右码，砝码用镊子夹取。"] },
+  salt: { aim: "通过溶解、过滤、蒸发三步操作提纯粗盐，能正确使用玻璃棒在每一步中的作用，能算出产率并分析偏低的原因。",
+    safe: ["蒸发时用玻璃棒不断搅拌，防止局部过热造成液滴飞溅。", "当蒸发皿中出现较多固体时停止加热，用余热蒸干。", "过滤时漏斗下端管口紧靠烧杯内壁，防止滤液溅出。"] },
+  solution: { aim: "通过计算、称量与量取、溶解三步，能配制指定溶质质量分数的溶液，能说明量筒读数视线要与凹液面最低处相平，并分析所配溶液偏浓或偏稀的原因。",
+    safe: ["量取浓酸浓碱时先加水后加浓液，沿器壁缓慢加入并搅拌散热。", "量筒不能加热、不能作反应容器。", "称量腐蚀性药品放在玻璃器皿中，不能直接放纸上。"] },
+  metal: { aim: "通过镁、锌、铁、铜分别与稀盐酸（或硫酸）反应及金属间置换的实验，能依据反应剧烈程度排出金属活动性顺序，并判断置换反应能否发生。",
+    safe: ["氢气验纯后再点燃，防止爆鸣。", "稀酸有腐蚀性，取用戴护目镜，溅到皮肤立即冲洗。", "用镊子取金属片，反应后的废液集中回收。"] },
+  co2: { aim: "通过大理石与稀盐酸制取二氧化碳并通入澄清石灰水，能写出制取与检验的化学方程式，能用燃着木条验证「二氧化碳不燃烧、不支持燃烧、密度比空气大」。",
+    safe: ["长颈漏斗下端必须插入液面以下，防止气体逸出。", "不能用稀硫酸代替稀盐酸（生成微溶硫酸钙会覆盖大理石表面）。", "收集满后瓶口盖玻璃片正放，验满的木条放在瓶口。"] },
+  fountain: { aim: "通过挤压胶头滴管使少量水进入盛满氨气的烧瓶，能观察到喷泉与酚酞变红的现象，并能用「压强差＋氨气极易溶于水且溶液显碱性」解释成因。",
+    safe: ["氨气有强烈刺激性，装置必须气密，操作在通风处进行。", "烧瓶必须干燥，否则氨气提前溶解导致喷泉不明显。", "实验后先处理尾气（用水吸收）再拆装置。"] },
+  candle: { aim: "通过对蜡烛点燃前、燃烧时、熄灭后的三段观察，能描述火焰分层、生成物检验与白烟成分，并说明「白烟可以点燃」的原因。",
+    safe: ["点燃蜡烛时头发与衣袖远离火焰。", "用干冷烧杯罩火焰时间不宜过长，防止烧杯炸裂。", "熄灭后白烟是石蜡蒸气凝成的固体小颗粒，点燃时注意防火。"] },
+  electrolysis: { aim: "通过电解水的实验，能观察到两极产生气泡、正氧负氢且体积比约 1:2，能写出电解水的化学方程式并说明水的组成。",
+    safe: ["电解液用稀硫酸或氢氧化钠溶液增强导电性，避免接触皮肤。", "收集气体后先验纯再点燃，氢气与空气混合点燃会爆鸣。", "装置必须气密，通电时不要触摸电极。"] },
+  co2prop: { aim: "通过二氧化碳倾倒熄灭蜡烛、通入紫色石蕊溶液再加热的实验，能归纳二氧化碳的物理性质与化学性质，并写出与水反应的方程式。",
+    safe: ["倾倒二氧化碳时沿烧杯壁缓缓倒入，避免直接冲击火焰。", "石蕊溶液显酸性，避免入眼。", "加热试管内液体时管口不要对着人。"] }
+};
+var LAB_SUB_SAFE = {
+  "化学": ["进实验室穿实验服、戴护目镜；长发扎起，不穿凉鞋。", "闻气味用扇闻法，不直接对瓶口吸气。", "加热后的仪器放石棉网上冷却，不用手直接拿。", "废液倒入指定回收桶，不倒入水槽。"],
+  "物理": ["连接电路前开关断开，滑动变阻器置于阻值最大处。", "电流表串联、电压表并联，注意正负接线柱。", "使用天平先放平、游码归零再调平衡螺母。"],
+  "生物": ["使用刀片、解剖针时刀刃朝外，不对人。", "显微镜与玻片轻拿轻放，盖玻片斜放避免气泡。", "实验后洗手，废弃玻片放利器盒。"],
+  "科学": ["点亮小灯泡时先用一节电池试通，避免短路发热。", "杠杆实验的钩码轻放轻取，防止砸手。"],
+  "数学": ["本课为图像与计算实验，注意拖动滑块时保持数据可复现。", "记录数据保留必要的有效数字，不随意四舍五入。"]
+};
+function lvSpecOf(c){
+  var s = LAB_SPEC[c.id] || {};
+  var aim = s.aim;
+  if(!aim){
+    var pills = (c.pills || []).slice(0, 2).join("、") || c.title;
+    aim = "通过" + pills + "的操作，观察并记录「" + c.title + "」中的主要现象，能按顺序完成 " + (c.steps ? c.steps.length : 1) + " 个步骤，并依据现象说明结论。";
+  }
+  var safe = (s.safe || []).slice();
+  if(!safe.length){
+    var hs = (typeof LAB_HANDS2 !== "undefined" && LAB_HANDS2[c.id]) || [];
+    hs.forEach(function(h){ if(h && h.safe && h.safe !== "—" && safe.indexOf(h.safe) < 0) safe.push(h.safe); });
+  }
+  var base = LAB_SUB_SAFE[c.sub] || [];
+  base.forEach(function(x){ if(safe.length < 4 && safe.indexOf(x) < 0) safe.push(x); });
+  if(!safe.length) safe = ["操作前确认装置气密与器材完好。", "按步骤顺序操作，不跳步、不擅自改参数。"];
+  var rows = (c.params || []).map(function(q){
+    return { k: q.k, n: q.n, v: (q.v === undefined ? "" : q.v) + (q.unit || "") };
+  });
+  return { aim: aim, safe: safe, rows: rows };
+}
+function lvSpecData(c){
+  try{ return JSON.parse(localStorage.getItem("lab.spec." + c.id) || "{}") || {}; }catch(e){ return {}; }
+}
+function lvSpecSave(c, patch){
+  var d = lvSpecData(c);
+  for(var k in patch){ d[k] = patch[k]; }
+  try{ localStorage.setItem("lab.spec." + c.id, JSON.stringify(d)); }catch(e){}
+}
+function lvSpecQuiz(c){
+  var st = c.steps || [];
+  var out = [];
+  var picks = [];
+  if(st.length >= 3){ picks = [0, Math.floor(st.length / 2), st.length - 1]; }
+  else { for(var i = 0; i < st.length; i++) picks.push(i); }
+  picks.forEach(function(pi, qi){
+    var right = st[pi];
+    if(!right || !right.do) return;
+    var others = st.filter(function(x, xi){ return xi !== pi && x.do; });
+    if(others.length < 2) return;
+    var o1 = others[qi % others.length], o2 = others[(qi + 1) % others.length];
+    var opts = [o1.do, right.do, o2.do];
+    var rot = qi % 3;
+    opts = opts.slice(rot).concat(opts.slice(0, rot));
+    out.push({ q: "第 " + (pi + 1) + " 步「" + right.tag + "」的操作是？", opts: opts, a: (1 - rot + 3) % 3, why: right.read && right.read[0] ? right.read[0] : right.see });
+  });
+  return out;
+}
+function lvSpecHTML(c){
+  var sp = lvSpecOf(c), saved = lvSpecData(c);
+  var h = '<div class="lv-sec"><h6>实验目的 <span>成句 · 可抄进报告</span></h6><div class="lv-goal"><b>目的</b>' + esc(sp.aim) + "</div></div>";
+  h += '<div class="lv-sec"><h6>数据记录表 <span>边做边填 · 本地保存</span></h6>';
+  if(sp.rows.length){
+    h += '<table class="lv-dtab"><thead><tr><th>项目</th><th>教材建议</th><th>你的实测</th></tr></thead><tbody>';
+    sp.rows.forEach(function(r){
+      var v = saved.data && saved.data[r.k] !== undefined ? saved.data[r.k] : "";
+      h += '<tr><td class="n">' + esc(r.n) + '</td><td class="v">' + esc(r.v) + '</td><td><input data-spec-in="' + esc(r.k) + '" value="' + esc(String(v)) + '" placeholder="填读数"></td></tr>';
+    });
+    h += "</tbody></table>";
+  } else {
+    var obs = saved.obs || {};
+    h += '<table class="lv-dtab"><thead><tr><th>记录项</th><th>本课填写</th></tr></thead><tbody>';
+    ["实验现象", "读数 / 数据", "异常与处理"].forEach(function(k){
+      h += '<tr><td class="n">' + k + '</td><td><input data-spec-obs="' + k + '" value="' + esc(obs[k] || "") + '" placeholder="写一句话"></td></tr>';
+    });
+    h += "</tbody></table>";
+  }
+  h += "</div>";
+  h += '<div class="lv-sec"><h6>安全提示 <span>' + sp.safe.length + " 条</span></h6><ul class=\"lv-safelist\">" +
+       sp.safe.map(function(x){ return "<li><i>⚠</i><span>" + esc(x) + "</span></li>"; }).join("") + "</ul></div>";
+  var qz = lvSpecQuiz(c), picks = saved.picks || [];
+  h += '<div class="lv-sec"><h6>课堂考核 <span>' + qz.length + " 题 · 即时判分</span></h6>";
+  if(saved.score !== undefined) h += '<div class="lv-scorebar">上次得分 <b>' + saved.score + "</b>/ " + qz.length + "</div>";
+  h += '<div class="lv-qz" id="lvQz">';
+  qz.forEach(function(q, i){
+    h += '<div class="q" data-qi="' + i + '" data-ans="' + q.a + '"><p>' + (i + 1) + ". " + esc(q.q) + "</p>";
+    q.opts.forEach(function(o, oi){
+      h += '<label class="o"><input type="radio" name="lq' + i + '" value="' + oi + '"' + (picks[i] === oi ? " checked" : "") + "><span>" + esc(o) + "</span></label>";
+    });
+    h += '<div class="res"></div></div>';
+  });
+  h += '</div><div class="lv-repbar"><button class="pri" data-spec-act="grade">交卷判分</button><button data-spec-act="report">生成实验报告</button></div>';
+  h += '<div class="lv-rep" id="lvRep"><div class="lv-txt" style="color:var(--muted-2);font-size:12px;margin:6px 0 4px">报告会带上目的、器材、数据、现象、安全与得分，可复制或下载 .md</div><textarea id="lvRepTxt" readonly placeholder="点「生成实验报告」"></textarea><div class="lv-repbar"><button data-spec-act="copy">复制</button><button data-spec-act="download">下载 .md</button><button data-spec-act="clear">清空本课数据</button></div></div>';
+  h += "</div>";
+  return h;
+}
+function lvSpecReport(c){
+  var sp = lvSpecOf(c), saved = lvSpecData(c);
+  var L = [];
+  L.push("# 《" + c.title + "》实验报告");
+  L.push("");
+  L.push("- 册次：" + (c.book || "—") + "（" + (c.locate || "") + "）");
+  L.push("- 学科：" + (c.sub || "—") + "　日期：" + new Date().toLocaleDateString("zh-CN"));
+  L.push("- 完成进度：" + (LAB.step + 1) + " / " + c.steps.length + " 步");
+  L.push("");
+  L.push("## 一、实验目的");
+  L.push(sp.aim);
+  L.push("");
+  L.push("## 二、实验器材");
+  L.push((c.bench || []).join("、") || "—");
+  L.push("");
+  L.push("## 三、实验步骤与现象");
+  (c.steps || []).forEach(function(st, i){
+    L.push((i + 1) + ". **" + st.tag + "**：" + st.do + "（现象：" + st.see + "）");
+  });
+  L.push("");
+  L.push("## 四、数据记录");
+  if(sp.rows.length){
+    L.push("| 项目 | 教材建议 | 实测 |");
+    L.push("| --- | --- | --- |");
+    sp.rows.forEach(function(r){
+      var v = saved.data && saved.data[r.k] !== undefined ? saved.data[r.k] : "";
+      L.push("| " + r.n + " | " + r.v + " | " + (v || "—") + " |");
+    });
+  } else {
+    var obs = saved.obs || {};
+    ["现象记录", "读数 / 数据", "异常与处理"].forEach(function(k){ L.push("- " + k + "：" + (obs[k] || "—")); });
+  }
+  L.push("");
+  L.push("## 五、结论");
+  var last = (c.steps || [])[(c.steps || []).length - 1];
+  L.push((last ? last.see : "") + (last && last.read && last.read[0] ? "；判定依据：" + last.read[0] : ""));
+  L.push("");
+  L.push("## 六、安全提示");
+  sp.safe.forEach(function(x){ L.push("- " + x); });
+  L.push("");
+  L.push("## 七、课堂考核");
+  if(saved.score !== undefined){
+    var qz = lvSpecQuiz(c);
+    L.push("得分 " + saved.score + " / " + qz.length + "。");
+    qz.forEach(function(q, i){
+      var p = (saved.picks || [])[i];
+      L.push("- 第 " + (i + 1) + " 题：" + (p === q.a ? "正确" : "错误") + "；解析：" + (q.why || "见课本对应节"));
+    });
+  } else {
+    L.push("尚未交卷。");
+  }
+  return L.join("\n");
+}
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("[data-spec-act]") : null;
+  if(!b) return;
+  var act = b.getAttribute("data-spec-act");
+  var c; try{ c = labCourse(); }catch(err){ return; }
+  if(!c) return;
+  if(act === "grade"){
+    var qz = lvSpecQuiz(c), picks = [], right = 0;
+    qz.forEach(function(q, i){
+      var el = document.querySelector('#lvQz .q[data-qi="' + i + '"] input:checked');
+      var v = el ? parseInt(el.value, 10) : -1;
+      picks[i] = v;
+      var box = document.querySelector('#lvQz .q[data-qi="' + i + '"] .res');
+      if(box){
+        box.className = "res on " + (v === q.a ? "ok" : "no");
+        box.textContent = (v === q.a ? "✓ 正确。" : "✗ 正确答案：" + q.opts[q.a] + "。") + "解析：" + (q.why || "");
+      }
+      if(v === q.a) right++;
+    });
+    lvSpecSave(c, { picks: picks, score: right });
+    var bar = document.querySelector(".lv-scorebar");
+    if(!bar){
+      bar = document.createElement("div"); bar.className = "lv-scorebar";
+      var host = document.getElementById("lvQz");
+      if(host && host.parentNode) host.parentNode.insertBefore(bar, host);
+    }
+    bar.innerHTML = "本次得分 <b>" + right + "</b>/ " + qz.length;
+  } else if(act === "report"){
+    var ta = document.getElementById("lvRepTxt");
+    if(ta) ta.value = lvSpecReport(c);
+  } else if(act === "copy"){
+    var t2 = document.getElementById("lvRepTxt");
+    if(t2 && t2.value){
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t2.value);
+      else { t2.removeAttribute("readonly"); t2.select(); try{ document.execCommand("copy"); }catch(err){} t2.setAttribute("readonly", ""); }
+      b.textContent = "已复制";
+      setTimeout(function(){ b.textContent = "复制"; }, 1400);
+    }
+  } else if(act === "download"){
+    var t3 = document.getElementById("lvRepTxt");
+    if(!t3 || !t3.value){ t3.value = lvSpecReport(c); }
+    var blob = new Blob([t3.value], { type: "text/markdown;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = c.title.replace(/[\\/:*?"<>|]/g, "_") + "_实验报告.md";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  } else if(act === "clear"){
+    try{ localStorage.removeItem("lab.spec." + c.id); }catch(err){}
+    try{ lvPaintLeft(c, c.steps[LAB.step]); }catch(err){}
+  }
+}, true);
+document.addEventListener("input", function(e){
+  var t = e.target;
+  if(!t || !t.matches) return;
+  if(t.matches("[data-spec-in]")){
+    var c; try{ c = labCourse(); }catch(err){ return; }
+    var d = lvSpecData(c); d.data = d.data || {};
+    d.data[t.getAttribute("data-spec-in")] = t.value;
+    lvSpecSave(c, { data: d.data });
+  } else if(t.matches("[data-spec-obs]")){
+    var c2; try{ c2 = labCourse(); }catch(err){ return; }
+    var d2 = lvSpecData(c2); d2.obs = d2.obs || {};
+    d2.obs[t.getAttribute("data-spec-obs")] = t.value;
+    lvSpecSave(c2, { obs: d2.obs });
+  }
+}, true);
+
 })();
 </script>
 <!-- ===== 弹层：教材书库（人教电子课本 · 按学段学科分册） ===== -->
