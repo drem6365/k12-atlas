@@ -1430,6 +1430,11 @@ html,body{overflow-x:hidden;max-width:100%}
 
 .lv-body.wide{max-height:min(58vh,660px)!important}
 @media (max-width:560px){ .lv-body.wide{max-height:min(48vh,560px)!important} }
+
+/* 关闭键：始终在头部内容之上，可点、可触控 */
+.dlg-close{position:relative;z-index:6;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dlg-close:active{background:#e5e7eb}
+dialog .dlg-head{position:relative}
 </style>
 </head>
 <body>
@@ -2348,6 +2353,40 @@ var lastGraph = null;
 
 function $(id){ return document.getElementById(id); }
 
+/* ===== 弹层关闭兜底（2026-12-16）：不依赖 boot() 是否跑完，任何 data-close 都能关 ===== */
+window.__bootErr = window.__bootErr || [];
+function __closeDialog(id){
+  var d = $(id); if(!d) return false;
+  try{ if(d.open){ d.close(); } else { d.removeAttribute("open"); } return true; }
+  catch(e){ try{ d.removeAttribute("open"); }catch(_e){} return true; }
+}
+function __topOpenDialog(){
+  var list = Array.prototype.slice.call(document.querySelectorAll("dialog[open]"));
+  return list.length ? list[list.length - 1] : null;
+}
+document.addEventListener("click", function(e){
+  var t = e.target;
+  var b = t && t.closest ? t.closest("[data-close]") : null;
+  if(b){
+    var id = b.getAttribute("data-close");
+    if(__closeDialog(id)){ e.preventDefault(); }
+    return;
+  }
+  /* 点弹层外的遮罩区也关掉（只处理 dialog 自身被点中的情况） */
+  if(t && t.tagName === "DIALOG" && t.open){
+    var r = t.getBoundingClientRect();
+    var ox = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    if(ox){ try{ t.close(); }catch(_e){} }
+  }
+}, true);
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Escape" && e.key !== "Esc") return;
+  var d = __topOpenDialog();
+  if(!d) return;
+  if(d.classList.contains("printable")) return;
+  try{ d.close(); e.preventDefault(); }catch(_e){}
+}, true);
+
 function boot(){
   ELS = {
     subjectTop:$("subjectTop"), subjectLeft:$("subjectLeft"),
@@ -2355,12 +2394,18 @@ function boot(){
     q:$("q"), tree:$("tree"), countText:$("countText"), detail:$("detail"),
     graph:$("graph"), graphInfo:$("graphInfo"), statusSel:$("statusSel")
   };
-  initAccounts();
-  loadP();
-  P.role = SESSION.last;
-  document.body.classList.toggle("teacher", P.role === "teacher");
-  loadDataset(BUILTIN, true);
-  bindUI();
+  /* 分段启动：任何一段出错只跳过自己，不再让后面的绑定（含弹层关闭）整段失效 */
+  function stage(name, fn){
+    try{ fn(); }
+    catch(err){
+      window.__bootErr.push(name + ": " + (err && err.message ? err.message : err));
+      try{ console.warn("[boot] " + name + " 失败：", err); }catch(_e){}
+    }
+  }
+  stage("账号", function(){ initAccounts(); });
+  stage("个人数据", function(){ loadP(); P.role = SESSION.last; document.body.classList.toggle("teacher", P.role === "teacher"); });
+  stage("图谱数据", function(){ loadDataset(BUILTIN, true); });
+  stage("界面绑定", function(){ bindUI(); });
 }
 
 function loadDataset(raw, first){
