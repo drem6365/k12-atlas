@@ -1332,6 +1332,33 @@ html,body{overflow-x:hidden;max-width:100%}
   #labDlg .lv-main > .lv-left{order:2}
   #labDlg .lv-main > .lv-console{order:3}
 }
+
+/* ===== v9 Web 版入口 / 活页 Web / 图源 ===== */
+.bkl-c .ac .wb{background:#f3f8ff;border-color:#c9dcf5;color:#1f5fa8}
+.bkl-c .ac .wb:hover{background:#e6f0ff;border-color:#a9c8ee;color:#14477e}
+.lbw{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid #1f5fa8;border-radius:10px;background:#f8fbff;margin-bottom:7px;text-decoration:none;color:inherit}
+.lbw:hover{background:#eef5ff;border-color:#a9c8ee}
+.lbw .f{font-size:11.5px;color:#1f5fa8;font-weight:700;white-space:nowrap}
+.lbw .t{font-size:13px;font-weight:650;flex:1;min-width:0;white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lbw .s{font-size:11.5px;color:var(--muted-2);max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbw .go{font-size:11.5px;color:#1f5fa8;font-weight:700;white-space:nowrap}
+.asset-item .mini-btn,.asset-item button{white-space:nowrap}
+.shf-c.wb-c{border-left-color:#1f5fa8;background:#f8fbff;text-decoration:none;color:inherit;display:flex}
+.shf-c .r i.wb{background:#e8f1ff;border-color:#c9dcf5;color:#1f5fa8}
+.shf-split{margin:18px 0 8px;padding:10px 12px;border-radius:10px;background:#f2f7ff;border:1px dashed #b9d3f2;display:flex;flex-direction:column;gap:3px}
+.shf-split b{font-size:13.5px;color:#1f5fa8}
+.shf-split span{font-size:11.5px;color:#5b7a9e;line-height:1.5}
+.bkr-pg .bkr-srcrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.bkr-pg .bkr-srcrow a,.bkr-pg .bkr-srcrow button{border:1px solid #c9dcf5;background:#f3f8ff;color:#1f5fa8;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;text-decoration:none;cursor:pointer}
+@media (max-width:560px){ .lbw .s{display:none} }
+.bkl-c .ac{flex-wrap:wrap;row-gap:5px}
+.bkl-c .ac{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.bkl-c .ac>a,.bkl-c .ac>button{width:auto;flex:none;min-width:0;white-space:nowrap;height:30px;padding:0 6px}
+.bkl-c .mt{overflow:hidden;text-overflow:ellipsis}
+.bkl-c .cv .ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.15}
+.bkl-c .cv .ph b{font-size:13px;color:#8b97a3;font-weight:700}
+.bkl-c .cv .ph i{font-style:normal;font-size:11px;color:#a9b4bf}
+.bkl-c .cv>span.ph{position:absolute;inset:0;display:grid;place-content:center;gap:4px;text-align:center;background:linear-gradient(160deg,#f5f8fb,#e7edf3)}
 </style>
 </head>
 <body>
@@ -1795,6 +1822,13 @@ html,body{overflow-x:hidden;max-width:100%}
       <li>右上角切到「教师版」：每个知识点多出「考点 / 易混点」编辑、资源挂载、「备课」页与「班级学情」。</li>
       <li><b>班级学情</b>：让学生用「我的成长 → 导出备份」发你，导入后中间图谱可按全班掌握率着色（红/黄/绿）。</li>
       <li><b>考点与资源</b>：只存在本机，学生看不到编辑入口；教师版录入的内容，学生版打开同一份文件时可见（同一台电脑）。</li>
+    </ul>
+    <h4>Web 版与外部活页</h4>
+    <ul>
+      <li><b>Web 版</b>：教材书库每张卡片右下角有「Web 版」，点到线上同一份页面（GitHub Pages），在任何设备浏览器都能打开图谱与实验台。</li>
+      <li><b>活页 Web</b>：卡片上的「活页」按钮进 livebook.derekfuture.club 的对应册，那里有用 three.js 做的 3D 活页；资源页和活页库里也会按「节」直接列出相关的几张。</li>
+      <li><b>来源与许可</b>：外部活页来自开源项目「活页课本」（CC BY-NC-SA 4.0，非商业、署名、相同方式共享），只做跳转、不复刻内容；教材版权归人民教育出版社，扫描页仅本地个人备课使用，不入公开仓库。</li>
+      <li><b>线上翻页</b>：线上包不含扫描页。若你把 <code>books/</code> 放到自己的图床，在翻书器缺页卡里点「设图源地址」填一次，之后线上也能直接翻整册。</li>
     </ul>
     <h4>看图谱</h4>
     <ul>
@@ -4322,6 +4356,17 @@ function tabRes(t){
   } else {
     out += '<div class="empty-note">这一条还没有对上人教版课本页码（语文等学科不在 33 册范围内）。</div>';
   }
+  var lbs = lbForNode(bo);
+  if(lbs.length){
+    out += '<div class="sec-h">活页 Web 版 <span class="badge-ok">livebook · ' + lbs.length + ' 张</span></div>';
+    out += lbs.map(function(x){
+      return '<a class="lbw" href="' + LB_WEB + bo.b.id + '#live=' + encodeURIComponent(x[0]) + '" target="_blank" rel="noopener">'
+        + '<span class="f">' + esc(x[2] || "") + '</span>'
+        + '<span class="t">' + esc(x[1]) + '</span>'
+        + '<span class="s">' + esc(x[3] || "") + (x[4] ? " · P" + x[4] : "") + '</span>'
+        + '<span class="go">去看 →</span></a>';
+    }).join("");
+  }
   out += '<div class="sec-h">教材书库 <span class="badge-ok">人教版 · 33 册</span></div>' +
     '<div class="asset-item"><span class="ic">册</span><div><div class="n">人教版电子课本</div>'
     + '<div class="d">义教六三 18 册 · 高中 15 册，按学科分册</div></div>'
@@ -4982,7 +5027,7 @@ var LAB_SKINC = ["skin-blue", "skin-dark", "skin-iso", "skin-xz"];
 
 /* ================= 实验台增量：计算屏数据 + 随堂任务扩容 ================= */
 /* 课程 → 课本页（按 2024 人教版目录逐门核对） */
-var KG_LIVE = {"huaxue-9s":{"t":"化学 九年级上册","L":[["lavoisier","拉瓦锡研究空气成分","图2-2","课题1 我们周围的空气"],["airoxygen","探究空气中氧气含量的装置","图2-4","课题1 我们周围的空气"],["oxygenprep","高锰酸钾分解制取氧气的装置","图2-18","实验活动1 氧气的实验室制取与性质"],["oxygen","木炭分别在空气和氧气中燃烧","图2-11","课题2 氧气"],["electrolysis","电解水实验探究","图4-17","课题2 水的组成"],["masscons","铜与氧气反应前后质量的测定","图5-1","课题1 质量守恒定律"],["co2prep","制取二氧化碳的装置","图6-21","实验活动3 二氧化碳的实验室制取与性质"],["co2pour","倾倒二氧化碳","图6-10","课题2 碳的氧化物"],["co2bottle","二氧化碳的溶解性实验","图6-11","课题2 碳的氧化物"],["co2litmus","二氧化碳与水反应的实验示意图","图6-12","课题2 碳的氧化物"],["ammonia","分子运动现象的实验","图3-4","课题1 分子和原子"],["mno2","过氧化氢分解实验示意图","图2-16","课题3 制取氧气"],["cuored","用木炭还原氧化铜","图6-9","课题1 碳单质的多样性"],["combustion","探究燃烧的条件实验示意图","图7-3","课题1 燃料的燃烧"],["pinkdiff","品红在水中扩散","图3-1","课题1 分子和原子"],["h2burn","检验氢气的纯度","图4-15","课题2 水的组成"],["distill","制取蒸馏水的简易装置","图4-14","课题1 水资源及其利用"],["candle","验证蜡烛燃烧的产物","图1-27","课题2 化学是一门以实验为基础的科学"],["cao","生石灰与水反应","实验7-1","课题2 燃料的合理利用与开发"],["methane","甲烷燃烧","图7-20","课题2 燃料的合理利用与开发"]]},"huaxue-9x":{"t":"化学 九年级下册","L":[["metalacid","镁、锌、铁、铜分别在稀盐酸中","图8-10","课题2 金属的化学性质"],["metalsalt","铝与硫酸铜","图8-11","课题2 金属的化学性质"],["rust","铁钉生锈条件的探究实验","图8-18","课题3 金属资源的利用和保护"],["dissolveheat","溶解时的吸热或放热现象","实验9-4","课题1 溶液及其应用"],["solcurve","几种固体的溶解度曲线","图9-11","课题2 溶解度"],["saltsol","配制一定溶质质量分数的氯化钠溶液示意图","图9-17","实验活动6 一定溶质质量分数的氯化钠溶液的配制"],["crudesalt","过滤","图9-18","实验活动7 粗盐中难溶性杂质的去除"],["h2so4","稀释浓硫酸的正确操作","图10-7","课题1 常见的酸和碱"],["acidprop","酸与指示剂作用","图10-10","课题1 常见的酸和碱"],["neutral","向稀氢氧化钠溶液中滴加稀盐酸示意图","图10-15","课题2 常见的酸和碱的反应"],["solvent","碘和高锰酸钾的溶解性比较","图9-3","课题1 溶液及其应用"],["saturate","硝酸钾晶体从饱和溶液中析出","图9-10","课题2 溶解度"],["indicator","向溶液中加入酸碱指示剂","图10-1","课题1 溶液的酸碱性"],["phpaper","一种pH试纸和标准比色卡","图10-2","课题1 溶液的酸碱性"],["na2co3","碳酸钠与稀盐酸反应","图10-19","课题1 生活中常见的盐"],["baseprop","碱的化学性质","探究","课题2 常见的酸和碱"],["basereact","常见碱的化学性质","实验活动8","实验活动8 常见酸、碱的化学性质"]]},"huaxue-hs1":{"t":"化学 必修第一册","L":[["naburn","钠在空气中燃烧","图2-3","钠及其化合物"],["nawater","钠与水反应","图2-4","钠及其化合物"],["nahco3","加热NaHCO₃或Na₂CO₃","图2-7","钠及其化合物"],["h2cl2","H₂在Cl₂中燃烧","图2-12","氯及其化合物"],["cl2bleach","干燥的氯气使有色鲜花变色","图2-14","氯及其化合物"],["na2o2","过氧化钠与水反应","图2-5","钠及其化合物"],["molsol","向容量瓶中转移溶液","图2-25","物质的量"],["dianzhi","试验物质的导电性","图1-9","离子反应"],["ionreact","离子反应","实验1-3","离子反应"],["feoh2","Fe(OH)₃和Fe(OH)₂的生成","图3-8","铁及其化合物"],["kwater","钾与水反应","图4-9","原子结构与元素周期表"],["period3","第三周期元素性质的递变","探究","元素周期律"]]},"huaxue-hs2":{"t":"化学 必修第二册","L":[["galvanic","原电池实验","图6-6","化学反应与能量变化"],["so2bleach","二氧化硫的漂白作用","图5-3","硫及其化合物"],["cuh2so4","浓硫酸与铜反应","图5-6","硫及其化合物"],["no2water","二氧化氮溶于水的实验","图5-10","氮及其化合物"],["fountain","氨溶于水的喷泉实验","图5-11","氮及其化合物"],["cuhno3","硝酸与铜反应","图5-14","氮及其化合物"],["rate","化学反应速率的影响因素","实验活动7","实验活动7 化学反应速率的影响因素"],["saltions","用化学沉淀法去除粗盐中的杂质离子","实验活动4","实验活动4 用化学沉淀法去除粗盐中的杂质离子"],["esterprep","乙酸乙酯的制备装置示意图","图7-22","乙醇与乙酸"],["ballstick","搭建球棍模型认识有机化合物分子结构的特点","实验活动8","实验活动8 搭建球棍模型认识有机化合物分子结构的特点"],["ch4cl2","甲烷与氯气反应","图7-8","认识有机化合物"],["c2h4br2","乙烯与溴反应","图7-11","乙烯与有机高分子材料"],["ethanolox","乙醇的催化氧化","图7-20","乙醇与乙酸"]]},"huaxue-hsx1":{"t":"化学 选择性必修1","L":[["eqconc","浓度对化学平衡的影响","实验2-1","化学平衡"],["eqtemp","温度对化学平衡的影响","图2-7","化学平衡"],["eqpressure","压强对化学平衡的影响","图2-6","化学平衡"],["titration","强酸与强碱的中和滴定","实验活动2","实验活动2 强酸与强碱的中和滴定"],["saltbridge","锌铜原电池示意图","图4-1","原电池"],["cucl2","氯化铜溶液的电解装置示意图","图4-9","电解池"],["weakacid","盐酸与醋酸的比较","实验3-1","电离平衡"],["pptconvert","沉淀的转化（Ⅰ）","图3-15","沉淀溶解平衡"],["ferust","铁钉的吸氧腐蚀实验","图4-21","金属的腐蚀与防护"],["neutheat","简易量热计示意图","图1-3","反应热"]]},"huaxue-hsx2":{"t":"化学 选择性必修2","L":[["vsepr","研究与实践 制作分子的空间结构模型","问题","分子的空间结构"]]},"huaxue-hsx3":{"t":"化学 选择性必修3","L":[["silvermirror","乙醛的银镜反应","图3-17","醛 酮"],["ethanolelim","乙醇的消去反应","图3-9","醇 酚"]]},"dili-7s":{"t":"地理 七年级上册","L":[["latlon","利用经纬网定位","图1.17","第二节 地球与地球仪"],["revolution","地球公转演示","图1.24","第三节 地球的运动"],["contour","等高线地形图","图2.13","第二节 地形图的判读"],["sandwater","水和沙的温度变化实验","图4.16","第二节 气温的变化与分布"],["tempcurve","绘制气温年变化曲线图","图4.11","第二节 气温的变化与分布"],["raincol","绘制降水量柱状图","图4.20","第三节 降水的变化与分布"],["mapread","地图的语言：方向、图例、比例尺","图2.2","第一节 地图的阅读"]]},"dili-8s":{"t":"地理 八年级上册","L":[["jieti","地势西高东低，呈现三级阶梯","图2.1","第一节 地形"],["shushui","探究“束水攻沙”原理","图1","跨学科主题学习 探究“束水攻沙”原理"]]},"dili-8x":{"t":"地理 八年级下册","L":[["jieqi","二十四节气与地球公转","图1","跨学科主题学习 了解二十四节气"],["shuitu","水土流失模拟实验","图7.29","第三节 世界最大的黄土堆积区——黄土高原"]]},"dili-xb1":{"t":"地理 选择性必修1","L":[["earthsun","昼夜长短和正午太阳高度","图1.15","第一章第二节 地球运动的地理意义"],["rockcycle","岩石圈的物质循环","图2.10","第二章第一节 塑造地表形态的力量"],["plates","板块运动与地貌","图2.20","第二章第二节 构造地貌的形成"],["fold","褶皱：背斜和向斜","图2.16","第二章第二节 构造地貌的形成"],["fault","断层","图2.17","第二章第二节 构造地貌的形成"],["river","河谷的演变","图2.27","第二章第三节 河流地貌的发育"],["front","锋与天气","图3.2","第三章第一节 常见天气系统"],["belts","气压带和风带","图3.10","第三章第二节 气压带和风带"],["monsoon","海陆分布和季风","图3.15","第三章第二节 气压带和风带"],["current","洋流","图4.11","第四章第二节 洋流"],["enso","厄尔尼诺和拉尼娜","图4.18","第四章第三节 海—气相互作用"],["zonation","山地的垂直地带性","图5.12","第五章第二节 自然环境的地域差异性"],["cyclone","气旋与反气旋","图3.6","第三章第一节 常见天气系统"]]},"dili-bx1":{"t":"地理 必修第一册","L":[["karst","喀斯特地貌","图4.2","第四章第一节 常见地貌类型"],["water","水循环","图3.2","第三章第一节 水循环"],["tide","潮汐","图3.22","第三章第三节 海水的运动"],["heat","大气的受热过程和保温作用","图2.10","第二章第二节 大气受热过程和大气运动"],["thermal","大气热力环流","图2.11","第二章第二节 大气受热过程和大气运动"]]},"dili-bx2":{"t":"地理 必修第二册","L":[["urban","城镇的内部空间结构","图2.7","第二章第一节 乡村和城镇空间结构"],["industry","工业区位因素","图3.18","第三章第二节 工业区位因素及其变化"]]},"dili-xb2":{"t":"地理 选择性必修2","L":[["basin","黄河的调沙减淤","图4.5","第四章第一节 流域内协调发展"]]},"shuxue-7s":{"t":"数学 七年级上册","L":[["fufu","有理数的乘法法则","思考","有理数的乘法"],["zhankai","展开图","图6.1-9","立体图形与平面图形"]]},"shuxue-8s":{"t":"数学 八年级上册","L":[["riverhorse","牧民饮马","图2","综合与实践 最短路径问题"]]},"shuxue-8x":{"t":"数学 八年级下册","L":[["gougu","勾股定理的猜想","图20.1-3","勾股定理及其应用"],["yici","一次函数的图象","图23.2-3","一次函数的图象和性质"],["mayi","复习题 长方体石凳上的最短路径","问题","第二十章 勾股定理 复习题"]]},"shuxue-9s":{"t":"数学 九年级上册","L":[["inscribed","圆周角","图29.2-5","圆周角"],["touhu","抛物线的平移","图26.2-8","二次函数 y=a(x−h)²+k 的图象和性质"],["peifang","怎样解方程 x²+6x+4=0","思考","配方法"],["fanbili","反比例函数的图象","图27.2-1","反比例函数的图象和性质"],["zhanfang","圆锥的侧面展开图","图29.3-6","弧长和扇形面积"]]},"shuxue-7x":{"t":"数学 七年级下册","L":[["budengshi","不等式的性质3","问题","不等式的性质"]]},"wuli-8s":{"t":"物理 八年级上册","L":[["reboil","重新沸腾的水","图1","绪言"],["ruler","刻度尺的读数","图1.1-5","长度和时间的测量"],["frame","参照物的选择","图1.2-4","运动的描述"],["speed","汽车行驶示意图","图1.3-3","运动的快慢"],["avgspeed","测量小车速度的实验装置","图1.4-2","速度的测量"],["vacuumbell","真空罩中的闹钟","图2.1-4","声音的产生与传播"],["rulerpitch","钢尺振动","图2.2-2","声音的特性"],["sonar","利用超声波定位","图2.3-4","声的利用"],["noise","噪声的波形","图2.4-1","噪声的危害和控制"],["soundproof","隔音房间模型","图2.5-2","跨学科：隔音房间模型"],["thermometer","温度计的使用和读数方法","图3.1-4","温度"],["melting","观察熔化现象","图3.2-2","熔化和凝固"],["boiling","观察水沸腾的实验装置","图3.3-2","汽化和液化"],["iodine","观察碘的物态变化","图3.4-1","升华和凝华"],["kitchen","煮饺子","图3.5-2","跨学科：厨房中的物态变化"],["pinhole","小孔成像","图4.1-6","光的直线传播"],["reflection","探究光反射时的规律","图4.2-3","光的反射"],["planemirror","探究平面镜成像的装置","图4.3-2","平面镜成像"],["refraction","光的折射","图4.4-3","光的折射"],["prism","光的色散实验","图4.5-2","光的色散"],["lens","凸透镜使光会聚","图5.1-5","透镜"],["camera","凸透镜成实像的情景","图5.2-7","生活中的透镜"],["convex","探究凸透镜成像规律的装置","图5.3-2","凸透镜成像的规律"],["eye","近视眼及其矫正","图5.4-3","眼睛和眼镜"],["telescope","自制望远镜的结构","图5.5-4","跨学科：制作望远镜"],["balance","托盘天平","图6.1-4","质量"],["density","质量与体积的关系图像","图6.2-2","密度"],["cylinder","用量筒测量形状不规则物体","图6.3-3","测量液体和固体的密度"],["identify","银饰品","图6.4-3","密度的应用"]]},"wuli-8x":{"t":"物理 八年级下册","L":[["forceeffect","小铁球受到磁体的作用","图7.1-4","力"],["springscale","弹簧测力计","图7.2-2","弹力"],["gravity","测量钩码的重力","图7.3-2","重力"],["newton","阻力对物体运动的影响","图8.1-2","牛顿第一定律"],["twoforce","探究二力平衡的条件","图8.2-3","二力平衡"],["friction","探究滑动摩擦力","图8.3-4","摩擦力"],["resultant","二力的合成","图8.4-2","同一直线上二力的合成"],["pressure","海绵的形变","图9.1-3","压强"],["liquidpressure","测量液体压强","图9.2-2","液体的压强"],["torricelli","托里拆利实验","图9.3-3","大气压强"],["pump","抽水机工作原理示意图","图9.4-2","跨学科：活塞式抽水机"],["lift","飞机升力产生的示意图","图9.5-3","流体压强与流速的关系"],["buoyancy","探究浮力大小与哪些因素有关","图10.1-5","浮力"],["archimedes","浮力与排开液体的重力","图10.2-2","阿基米德原理"],["submarine","潜水艇示意图","图10.3-6","浮沉条件"],["hydrometer","微型密度计的构造","图10.4-4","跨学科：微型密度计"],["work","推车前行","图11.1-4","功"],["power","工人与起重机","问题","功率"],["kinetic","研究物体的动能","图11.3-2","动能和势能"],["pendulum","动能和势能的转化","图11.4-1","机械能及其转化"],["lever","探究杠杆的平衡条件","图12.1-3","杠杆"],["steelyard","自制杆秤","图12.2-2","跨学科：简易杆秤"],["pulley","定滑轮和动滑轮","图12.3-4","滑轮"],["efficiency","测量滑轮组的机械效率","图12.4-2","机械效率"]]},"wuli-9":{"t":"物理 九年级全一册","L":[["specificheat","加热水和食用油","图13.1-2","比热容"],["diffusion","气体扩散实验装置","图13.2-3","分子动理论"],["compress","做功改变内能","图13.3-5","内能"],["bounce","小球弹跳的频闪","图14.1-3","能量的转化与守恒"],["engine","四冲程汽油机工作示意图","图14.2-5","热机"],["heateff","燃料化学能的转化","图14.3-2","热机的效率"],["turbine","简易汽轮机模型","图14.4-1","跨学科：简易热机模型"],["electroscope","验电器","图15.1-3","两种电荷"],["circuit","通路、断路和短路","图15.2-8","电流和电路"],["seriesparallel","15.3 串联和并联","图15.3-1","串联和并联"],["ammeter","电流表的连接","图15.4-3","电流的测量"],["currentlaw","15.5 串、并联电路中电流的规律","图15.5-2","串、并联电路中电流的规律"],["voltmeter","测量电压","图16.1-5","电压"],["voltagelaw","16.2 串、并联电路中电压的规律","图16.2-2","串、并联电路中电压的规律"],["resistance","电阻与导线长度的关系","图16.3-4","电阻"],["rheostat","连接滑动变阻器","图16.4-3","变阻器"],["dimmer","16.5 跨学科：简易调光台灯","图16.5-1","跨学科：简易调光台灯"],["ohm","17.1 电流与电压、电阻的关系","图17.1-1","电流与电压、电阻的关系"],["breath","呼气式酒精测试仪","图17.2-3","欧姆定律"],["measurer","测量电阻的电路","图17.3-2","电阻的测量"],["equivr","17.4 欧姆定律在串并联中的应用","图17.4-1","欧姆定律在串并联中的应用"],["energymeter","电能表","图18.1-2","电能 电功"],["bulbpower","改变小灯泡两端的电压","图18.2-4","电功率"],["savepower","测量消耗的电能","图18.3-1","跨学科：家庭节约用电"],["joule","电热与电阻的关系","图18.4-2","焦耳定律"],["shock","低压触电","图19.1-5","安全用电"],["homecircuit","观察金属丝的变化","图19.2-1","家庭电路的基本组成"],["wiring","插座分支回路设计","图19.3-1","跨学科：为家庭电路做设计"],["magfield","条形磁体磁场的分布","图20.1-6","磁现象 磁场"],["solenoid","通电螺线管周围","图20.2-3","电生磁"],["relay","电磁继电器的构造","图20.3-6","电磁继电器"],["motor","通电线圈 / 换向器","图20.4-3","电动机"],["simplemotor","简易电动机","图20.5-2","跨学科：简易直流电动机"],["induction","导线在磁场中","图20.6-3","磁生电"],["emwave","波长","图21.1-2","电磁波的海洋"],["radio","无线电广播的工作过程","图21.2-2","广播、电视和移动通信"],["fiber","光导纤维","图21.3-7","卫星通信和光纤通信"],["energyuse","人类能源消耗量急剧增长","图22.1-6","能源利用的现状"],["chain","链式反应","图22.2-2","新能源的发展"],["saveenergy","22.3 跨学科：为节约能源设计方案","图22.3-1","跨学科：为节约能源设计方案"]]},"wuli-hs1":{"t":"物理 必修第一册","L":[["squatsupport","观察下蹲和站起时的支持力","图4.6-5","超重和失重"],["handtape","手拉纸带测速度","图1.3-2","位置变化快慢的描述——速度"],["actionreaction","用弹簧测力计探究作用力和反作用力的关系","图3.3-3","牛顿第三定律"],["tickertape","探究小车速度随时间变化的规律","图2.1-1","探究小车速度随时间变化的规律"],["hookelaw","探究弹簧弹力与形变量的关系","图3.1-8","重力与弹力"],["newtontube","比较铁片和羽毛的下落","图2.4-1","自由落体运动"],["fallacceleration","研究自由落体运动规律","图2.4-2","自由落体运动"],["staticfriction","测量最大静摩擦力","图3.2-4","摩擦力"],["forceaddition","探究两个互成角度的力的合成规律","图3.4-3","力的合成和分解"],["newtoncart","探究加速度与力、质量的关系","图4.2-2","加速度与力、质量的关系"],["pairedcarts","通过位移之比测量加速度之比","图4.2-3","加速度与力、质量的关系"]]},"wuli-hs2":{"t":"物理 必修第二册","L":[["tangenttrack","钢球离开弯道的方向","图5.1-1","曲线运动"],["waxmotion","蜡块的运动","图5.2-1","运动的合成与分解"],["projectile","研究平抛运动的竖直分运动","图5.3-2","实验：探究平抛运动的特点"],["projectilepaper","用落点探究平抛的水平分运动","图5.3-3","实验：探究平抛运动的特点"],["centripetal","向心力演示器","图6.2-4","向心力"],["fallenergy","研究自由下落物体的机械能","图8.5-2","实验：验证机械能守恒定律"],["inclineenergy","研究沿斜面下滑物体的机械能","图8.5-4","实验：验证机械能守恒定律"]]},"wuli-hs3":{"t":"物理 必修第三册","L":[["mutualinduction","探究感应电流产生的条件","图13.3-3","电磁感应现象及应用"],["staticshielding","观察静电屏蔽","图9.4-5","静电的防止与利用"],["staticinduction","观察静电感应","图9.1-3","电荷"],["capacitor","观察电容器的充、放电现象","图10.4-1","电容器的电容"],["capacitorsharing","用两只电容器研究电荷量与电压","图10.4-4","电容器的电容"],["amperefactors","探究安培力大小的影响因素","图13.2-1","磁感应强度"],["fourconductors","用串联电压比研究导体电阻","图11.2-2","导体的电阻"],["caliper","游标卡尺测圆管的外径与内径","图11.3-1","长度的测量及测量工具的选用"],["micrometer","螺旋测微器测电阻丝直径","图11.3-4","长度的测量及测量工具的选用"],["resistivity","金属丝电阻率的测量","图11.3-7","实验：导体电阻率的测量"],["wirewinding","用刻度尺测量细丝直径","图11.3-8","长度测量与工具选用"],["multimeter","练习使用指针式多用电表","图11.5-1","实验：练习使用多用电表"],["batteryemf","电池电动势和内阻的测量","图12.3-1","实验：电池电动势和内阻的测量"],["fruitbattery","测量水果电池的电动势和内阻","图12.3-3","实验：电池电动势和内阻的测量"]]},"wuli-hsx1":{"t":"物理 选择性必修第一册","L":[["singleslit","观察光的单缝衍射","图4.5-1","光的衍射"],["thinfilminterference","观察肥皂膜反射灯焰的干涉","图4.3-5","光的干涉"],["springphase","观察两个小球的振动","图2.2-4","简谐运动的描述"],["freespring","测量弹簧振子的周期","图2.2-3","简谐运动的描述"],["forcedvibration","研究受迫振动的频率","图2.6-2","受迫振动 共振"],["coupledpendulums","演示共振现象","图2.6-3","受迫振动 共振"],["ropewave","观察绳波的产生和传播","图3.1-1","波的形成"],["longitudinalwave","观察弹簧形成的波","图3.1-4","波的形成"],["momentum","气垫导轨验证动量守恒定律","图1.4-1","实验：验证动量守恒定律"],["ballrange","用两球落点验证动量守恒","图1.4-5","实验：验证动量守恒定律"],["pendulumgravity","用单摆测量重力加速度","图2.5-1","实验：用单摆测量重力加速度"],["wavereflection","水波的反射","图3.3-1","波的反射、折射和衍射"],["waverefraction","深浅水中的折射","图3.3-2","波的反射、折射和衍射"],["ripplediffraction","水波通过宽窄狭缝","图3.3-3","波的反射、折射和衍射"],["ropesuperposition","观察波的叠加","图3.4-1","波的干涉"],["waveinterference","水波的干涉图样","图3.4-2","波的干涉"],["totalreflection","观察全反射现象","图4.2-1","全反射"],["glasspins","用插针法测量玻璃砖折射率","图4.1-3","光的折射"],["doubleslit","用双缝干涉测量光的波长","图4.4-1","实验：用双缝干涉测量光的波长"],["polarization","自然光通过偏振片的实验结果","图4.6-3","光的偏振 激光"]]},"wuli-hsx2":{"t":"物理 选择性必修第二册","L":[["amperedirection","观察安培力的方向","图1.1-1","磁场对通电导线的作用力"],["lorentzbeam","洛伦兹力演示仪","图1.3-2","带电粒子在匀强磁场中的运动"],["lenzcoil","探究影响感应电流方向的因素","图2.1-1","楞次定律"],["faradaydrop","探究感应电动势大小的影响因素","图2.2-1","法拉第电磁感应定律"],["selfinductionon","观察通电自感","图2.4-1","互感和自感"],["selfinductionoff","观察断电自感","图2.4-3","互感和自感"],["acgenerator","观察交变电流的方向","图3.1-2","交变电流"],["transformer","探究变压器原、副线圈电压与匝数的关系","图3.3-2","变压器"],["lcoscillation","观察振荡电路中电压的波形","图4.1-1","电磁振荡"],["photoresistor","观察光敏电阻特性","图5.2-2","常见传感器的工作原理及应用"],["thermistor","观察热敏电阻特性","实验","常见传感器的工作原理及应用"],["dooralarm","门窗防盗报警装置","图5.3-2","利用传感器制作简单的自动控制装置"],["lightswitch","用光敏电阻制作光控开关","图5.3-5","利用传感器制作简单的自动控制装置"]]},"wuli-hsx3":{"t":"物理 选择性必修第三册","L":[["capillarity","观察毛细现象","图2.5-6","液体的表面张力"],["surfacetension","观察肥皂膜和棉线的变化","图2.5-2","液体"],["brownianmotion","用显微镜观察炭粒的运动","图1.1-3","分子动理论的基本内容"],["gasisotherm","探究气体等温变化的规律","图2.2-1","气体的等温变化"],["oilfilm","用油膜法估测油酸分子的大小","图1.2-2","用油膜法估测油酸分子的大小"]]},"yingyu-7s":{"t":"英语 七年级上册","L":[["u3school","My School（我的新学校）","Section B 1b","Unit 3 My School"],["u6timo","One of Timo’s School Days（Timo 的一天）","Section B 1b","Unit 6 A Day in the Life"],["u7birthday","Birthday Celebrations（怎么过生日）","Section B 1b","Unit 7 Happy Birthday!"]]},"yingyu-7x":{"t":"英语 七年级下册","L":[["u1elephant","My Favourite Animal: The Elephant（我最喜欢的动物：大象）","Section B 1b","Unit 1 Animal Friends"],["u5world","What is happening around the world right now?（此刻的世界）","Section B 1b","Unit 5 Here and Now"],["u7trip","A Day to Remember（难忘的一天）","Section B 1b","Unit 7 A Day to Remember"],["u8duck","The Ugly Duckling（丑小鸭）","Section B 1b","Unit 8 Once upon a Time"]]},"yingyu-9s":{"t":"英语 九年级上册","L":[["u2seeds","The Inspiring Seed Scientist","Section B 1b","Unit 2 Inspiring People"],["u5paper","An Invention That Changed the World（造纸术）","Section B 1b","Unit 5 Power of Ideas"],["u6space","How far can we go into space?（我们能飞多远）","Section B 1b","Unit 6 Beyond Earth"],["u7stage","Chopin: A Great Inspiration","Section B 1b","Unit 7 Feel the Rhythm"],["u8games","Beijing Olympics（演讲：两届奥运会）","Section B 1b","Unit 8 More than a Game"]]},"yingyu-8s":{"t":"英语 八年级上册","L":[["u2home","Going Home for the Spring Festival（回家过年）","Section B 1b","Unit 2 Home Sweet Home"],["u4bees","We Can’t Live Without Bees","Section B 1b","Unit 4 Amazing Plants and Animals"],["u7future","Ready for Tomorrow?（明天会怎样）","Section B 1b","Unit 7 When Tomorrow Comes"],["u8talk","How to Make a Better Conversation（怎样聊得更好）","Section B 1b","Unit 8 Let’s Communicate!"]]},"yingyu-8x":{"t":"英语 八年级下册","L":[["u2fire","A Cooking Accident（一次做饭事故）","Section B 1b","Unit 2 Stay Healthy"],["u4peak5","Reaching New Heights（登上珠峰）","Section B 1b","Unit 4 The Wonders of Nature"],["u4peak","Reaching New Heights（登上珠峰）","Section B 1b","Unit 4 The Wonders of Nature"],["u5tsunami","How One Girl Saved Many Lives（一个女孩救了许多人）","Section B 1b","Unit 5 Nature’s Temper"],["u7garden","The Secret Garden（秘密花园）","Section B 1b","Unit 7 A Good Read"]]}};
+var KG_LIVE = {"wuli-8s":{"t":"物理 八年级上册","L":[["reboil","重新沸腾的水","图1","绪言",8],["ruler","刻度尺的读数","图1.1-5","长度和时间的测量",19],["frame","参照物的选择","图1.2-4","运动的描述",25],["speed","汽车行驶示意图","图1.3-3","运动的快慢",28],["avgspeed","测量小车速度的实验装置","图1.4-2","速度的测量",32],["vacuumbell","真空罩中的闹钟","图2.1-4","声音的产生与传播",39],["rulerpitch","钢尺振动","图2.2-2","声音的特性",43],["sonar","利用超声波定位","图2.3-4","声的利用",51],["noise","噪声的波形","图2.4-1","噪声的危害和控制",55],["soundproof","隔音房间模型","图2.5-2","跨学科：隔音房间模型",60],["thermometer","温度计的使用和读数方法","图3.1-4","温度",66],["melting","观察熔化现象","图3.2-2","熔化和凝固",71],["boiling","观察水沸腾的实验装置","图3.3-2","汽化和液化",77],["iodine","观察碘的物态变化","图3.4-1","升华和凝华",83],["kitchen","煮饺子","图3.5-2","跨学科：厨房中的物态变化",88],["pinhole","小孔成像","图4.1-6","光的直线传播",96],["reflection","探究光反射时的规律","图4.2-3","光的反射",100],["planemirror","探究平面镜成像的装置","图4.3-2","平面镜成像",105],["refraction","光的折射","图4.4-3","光的折射",110],["prism","光的色散实验","图4.5-2","光的色散",114],["lens","凸透镜使光会聚","图5.1-5","透镜",121],["camera","凸透镜成实像的情景","图5.2-7","生活中的透镜",126],["convex","探究凸透镜成像规律的装置","图5.3-2","凸透镜成像的规律",129],["eye","近视眼及其矫正","图5.4-3","眼睛和眼镜",133],["telescope","自制望远镜的结构","图5.5-4","跨学科：制作望远镜",138],["balance","托盘天平","图6.1-4","质量",148],["density","质量与体积的关系图像","图6.2-2","密度",151],["cylinder","用量筒测量形状不规则物体","图6.3-3","测量液体和固体的密度",156],["identify","银饰品","图6.4-3","密度的应用",160]]},"wuli-8x":{"t":"物理 八年级下册","L":[["forceeffect","小铁球受到磁体的作用","图7.1-4","力",7],["springscale","弹簧测力计","图7.2-2","弹力",12],["gravity","测量钩码的重力","图7.3-2","重力",16],["newton","阻力对物体运动的影响","图8.1-2","牛顿第一定律",23],["twoforce","探究二力平衡的条件","图8.2-3","二力平衡",28],["friction","探究滑动摩擦力","图8.3-4","摩擦力",33],["resultant","二力的合成","图8.4-2","同一直线上二力的合成",38],["pressure","海绵的形变","图9.1-3","压强",45],["liquidpressure","测量液体压强","图9.2-2","液体的压强",50],["torricelli","托里拆利实验","图9.3-3","大气压强",57],["pump","抽水机工作原理示意图","图9.4-2","跨学科：活塞式抽水机",61],["lift","飞机升力产生的示意图","图9.5-3","流体压强与流速的关系",64],["buoyancy","探究浮力大小与哪些因素有关","图10.1-5","浮力",70],["archimedes","浮力与排开液体的重力","图10.2-2","阿基米德原理",73],["submarine","潜水艇示意图","图10.3-6","浮沉条件",79],["hydrometer","微型密度计的构造","图10.4-4","跨学科：微型密度计",83],["work","推车前行","图11.1-4","功",89],["power","工人与起重机","问题","功率",92],["kinetic","研究物体的动能","图11.3-2","动能和势能",96],["pendulum","动能和势能的转化","图11.4-1","机械能及其转化",100],["lever","探究杠杆的平衡条件","图12.1-3","杠杆",109],["steelyard","自制杆秤","图12.2-2","跨学科：简易杆秤",116],["pulley","定滑轮和动滑轮","图12.3-4","滑轮",118],["efficiency","测量滑轮组的机械效率","图12.4-2","机械效率",124]]},"wuli-9":{"t":"物理 九年级全一册","L":[["specificheat","加热水和食用油","图13.1-2","比热容",9],["diffusion","气体扩散实验装置","图13.2-3","分子动理论",15],["compress","做功改变内能","图13.3-5","内能",22],["bounce","小球弹跳的频闪","图14.1-3","能量的转化与守恒",27],["engine","四冲程汽油机工作示意图","图14.2-5","热机",33],["heateff","燃料化学能的转化","图14.3-2","热机的效率",38],["turbine","简易汽轮机模型","图14.4-1","跨学科：简易热机模型",42],["electroscope","验电器","图15.1-3","两种电荷",47],["circuit","通路、断路和短路","图15.2-8","电流和电路",54],["seriesparallel","15.3 串联和并联","图15.3-1","串联和并联",56],["ammeter","电流表的连接","图15.4-3","电流的测量",62],["currentlaw","15.5 串、并联电路中电流的规律","图15.5-2","串、并联电路中电流的规律",66],["voltmeter","测量电压","图16.1-5","电压",75],["voltagelaw","16.2 串、并联电路中电压的规律","图16.2-2","串、并联电路中电压的规律",78],["resistance","电阻与导线长度的关系","图16.3-4","电阻",85],["rheostat","连接滑动变阻器","图16.4-3","变阻器",89],["dimmer","16.5 跨学科：简易调光台灯","图16.5-1","跨学科：简易调光台灯",94],["ohm","17.1 电流与电压、电阻的关系","图17.1-1","电流与电压、电阻的关系",99],["breath","呼气式酒精测试仪","图17.2-3","欧姆定律",105],["measurer","测量电阻的电路","图17.3-2","电阻的测量",107],["equivr","17.4 欧姆定律在串并联中的应用","图17.4-1","欧姆定律在串并联中的应用",111],["energymeter","电能表","图18.1-2","电能 电功",118],["bulbpower","改变小灯泡两端的电压","图18.2-4","电功率",121],["savepower","测量消耗的电能","图18.3-1","跨学科：家庭节约用电",125],["joule","电热与电阻的关系","图18.4-2","焦耳定律",126],["shock","低压触电","图19.1-5","安全用电",136],["homecircuit","观察金属丝的变化","图19.2-1","家庭电路的基本组成",140],["wiring","插座分支回路设计","图19.3-1","跨学科：为家庭电路做设计",148],["magfield","条形磁体磁场的分布","图20.1-6","磁现象 磁场",155],["solenoid","通电螺线管周围","图20.2-3","电生磁",159],["relay","电磁继电器的构造","图20.3-6","电磁继电器",165],["motor","通电线圈 / 换向器","图20.4-3","电动机",168],["simplemotor","简易电动机","图20.5-2","跨学科：简易直流电动机",172],["induction","导线在磁场中","图20.6-3","磁生电",174],["emwave","波长","图21.1-2","电磁波的海洋",182],["radio","无线电广播的工作过程","图21.2-2","广播、电视和移动通信",185],["fiber","光导纤维","图21.3-7","卫星通信和光纤通信",191],["energyuse","人类能源消耗量急剧增长","图22.1-6","能源利用的现状",197],["chain","链式反应","图22.2-2","新能源的发展",201],["saveenergy","22.3 跨学科：为节约能源设计方案","图22.3-1","跨学科：为节约能源设计方案",207]]},"huaxue-9s":{"t":"化学 九年级上册","L":[["lavoisier","拉瓦锡研究空气成分","图2-2","课题1 我们周围的空气",36],["airoxygen","探究空气中氧气含量的装置","图2-4","课题1 我们周围的空气",37],["oxygenprep","高锰酸钾分解制取氧气的装置","图2-18","实验活动1 氧气的实验室制取与性质",58],["oxygen","木炭分别在空气和氧气中燃烧","图2-11","课题2 氧气",44],["electrolysis","电解水实验探究","图4-17","课题2 水的组成",98],["masscons","铜与氧气反应前后质量的测定","图5-1","课题1 质量守恒定律",117],["co2prep","制取二氧化碳的装置","图6-21","实验活动3 二氧化碳的实验室制取与性质",160],["co2pour","倾倒二氧化碳","图6-10","课题2 碳的氧化物",142],["co2bottle","二氧化碳的溶解性实验","图6-11","课题2 碳的氧化物",142],["co2litmus","二氧化碳与水反应的实验示意图","图6-12","课题2 碳的氧化物",143],["ammonia","分子运动现象的实验","图3-4","课题1 分子和原子",64],["mno2","过氧化氢分解实验示意图","图2-16","课题3 制取氧气",51],["cuored","用木炭还原氧化铜","图6-9","课题1 碳单质的多样性",139],["combustion","探究燃烧的条件实验示意图","图7-3","课题1 燃料的燃烧",165],["pinkdiff","品红在水中扩散","图3-1","课题1 分子和原子",62],["h2burn","检验氢气的纯度","图4-15","课题2 水的组成",97],["distill","制取蒸馏水的简易装置","图4-14","课题1 水资源及其利用",95],["candle","验证蜡烛燃烧的产物","图1-27","课题2 化学是一门以实验为基础的科学",28],["cao","生石灰与水反应","实验7-1","课题2 燃料的合理利用与开发",172],["methane","甲烷燃烧","图7-20","课题2 燃料的合理利用与开发",177]]},"huaxue-9x":{"t":"化学 九年级下册","L":[["metalacid","镁、锌、铁、铜分别在稀盐酸中","图8-10","课题2 金属的化学性质",15],["metalsalt","铝与硫酸铜","图8-11","课题2 金属的化学性质",17],["rust","铁钉生锈条件的探究实验","图8-18","课题3 金属资源的利用和保护",23],["dissolveheat","溶解时的吸热或放热现象","实验9-4","课题1 溶液及其应用",37],["solcurve","几种固体的溶解度曲线","图9-11","课题2 溶解度",45],["saltsol","配制一定溶质质量分数的氯化钠溶液示意图","图9-17","实验活动6 一定溶质质量分数的氯化钠溶液的配制",59],["crudesalt","过滤","图9-18","实验活动7 粗盐中难溶性杂质的去除",61],["h2so4","稀释浓硫酸的正确操作","图10-7","课题1 常见的酸和碱",71],["acidprop","酸与指示剂作用","图10-10","课题1 常见的酸和碱",73],["neutral","向稀氢氧化钠溶液中滴加稀盐酸示意图","图10-15","课题2 常见的酸和碱的反应",78],["solvent","碘和高锰酸钾的溶解性比较","图9-3","课题1 溶液及其应用",35],["saturate","硝酸钾晶体从饱和溶液中析出","图9-10","课题2 溶解度",42],["indicator","向溶液中加入酸碱指示剂","图10-1","课题1 溶液的酸碱性",64],["phpaper","一种pH试纸和标准比色卡","图10-2","课题1 溶液的酸碱性",65],["na2co3","碳酸钠与稀盐酸反应","图10-19","课题1 生活中常见的盐",84],["baseprop","碱的化学性质","探究","课题2 常见的酸和碱",76],["basereact","常见碱的化学性质","实验活动8","实验活动8 常见酸、碱的化学性质",95]]},"dili-7s":{"t":"地理 七年级上册","L":[["latlon","利用经纬网定位","图1.17","第二节 地球与地球仪",23],["revolution","地球公转演示","图1.24","第三节 地球的运动",30],["contour","等高线地形图","图2.13","第二节 地形图的判读",38],["tempcurve","绘制气温年变化曲线图","图4.11","第二节 气温的变化与分布",78],["raincol","绘制降水量柱状图","图4.20","第三节 降水的变化与分布",85]]},"dili-xb1":{"t":"地理 选择性必修1","L":[["river","河谷的演变","图2.27","第二章第三节 河流地貌的发育",37]]},"wuli-hs1":{"t":"物理 必修第一册","L":[["squatsupport","观察下蹲和站起时的支持力","图4.6-5","超重和失重",114],["handtape","手拉纸带测速度","图1.3-2","位置变化快慢的描述——速度",27],["actionreaction","用弹簧测力计探究作用力和反作用力的关系","图3.3-3","牛顿第三定律",73],["tickertape","探究小车速度随时间变化的规律","图2.1-1","探究小车速度随时间变化的规律",40],["hookelaw","探究弹簧弹力与形变量的关系","图3.1-8","重力与弹力",64],["newtontube","比较铁片和羽毛的下落","图2.4-1","自由落体运动",52],["fallacceleration","研究自由落体运动规律","图2.4-2","自由落体运动",52],["staticfriction","测量最大静摩擦力","图3.2-4","摩擦力",70],["forceaddition","探究两个互成角度的力的合成规律","图3.4-3","力的合成和分解",77],["newtoncart","探究加速度与力、质量的关系","图4.2-2","加速度与力、质量的关系",94],["pairedcarts","通过位移之比测量加速度之比","图4.2-3","加速度与力、质量的关系",94]]},"wuli-hs2":{"t":"物理 必修第二册","L":[["tangenttrack","钢球离开弯道的方向","图5.1-1","曲线运动",6],["waxmotion","蜡块的运动","图5.2-1","运动的合成与分解",10],["projectile","研究平抛运动的竖直分运动","图5.3-2","实验：探究平抛运动的特点",15],["projectilepaper","用落点探究平抛的水平分运动","图5.3-3","实验：探究平抛运动的特点",16],["centripetal","向心力演示器","图6.2-4","向心力",33],["fallenergy","研究自由下落物体的机械能","图8.5-2","实验：验证机械能守恒定律",100],["inclineenergy","研究沿斜面下滑物体的机械能","图8.5-4","实验：验证机械能守恒定律",101]]},"wuli-hs3":{"t":"物理 必修第三册","L":[["mutualinduction","探究感应电流产生的条件","图13.3-3","电磁感应现象及应用",119],["staticshielding","观察静电屏蔽","图9.4-5","静电的防止与利用",24],["staticinduction","观察静电感应","图9.1-3","电荷",7],["capacitor","观察电容器的充、放电现象","图10.4-1","电容器的电容",42],["capacitorsharing","用两只电容器研究电荷量与电压","图10.4-4","电容器的电容",44],["amperefactors","探究安培力大小的影响因素","图13.2-1","磁感应强度",114],["fourconductors","用串联电压比研究导体电阻","图11.2-2","导体的电阻",62],["caliper","游标卡尺测圆管的外径与内径","图11.3-1","长度的测量及测量工具的选用",66],["micrometer","螺旋测微器测电阻丝直径","图11.3-4","长度的测量及测量工具的选用",68],["resistivity","金属丝电阻率的测量","图11.3-7","实验：导体电阻率的测量",69],["wirewinding","用刻度尺测量细丝直径","图11.3-8","长度测量与工具选用",70],["multimeter","练习使用指针式多用电表","图11.5-1","实验：练习使用多用电表",76],["batteryemf","电池电动势和内阻的测量","图12.3-1","实验：电池电动势和内阻的测量",93],["fruitbattery","测量水果电池的电动势和内阻","图12.3-3","实验：电池电动势和内阻的测量",95]]},"wuli-hsx1":{"t":"物理 选择性必修第一册","L":[["singleslit","观察光的单缝衍射","图4.5-1","光的衍射",108],["thinfilminterference","观察肥皂膜反射灯焰的干涉","图4.3-5","光的干涉",102],["springphase","观察两个小球的振动","图2.2-4","简谐运动的描述",42],["freespring","测量弹簧振子的周期","图2.2-3","简谐运动的描述",41],["forcedvibration","研究受迫振动的频率","图2.6-2","受迫振动 共振",59],["coupledpendulums","演示共振现象","图2.6-3","受迫振动 共振",59],["ropewave","观察绳波的产生和传播","图3.1-1","波的形成",66],["longitudinalwave","观察弹簧形成的波","图3.1-4","波的形成",68],["momentum","气垫导轨验证动量守恒定律","图1.4-1","实验：验证动量守恒定律",22],["ballrange","用两球落点验证动量守恒","图1.4-5","实验：验证动量守恒定律",23],["pendulumgravity","用单摆测量重力加速度","图2.5-1","实验：用单摆测量重力加速度",55],["wavereflection","水波的反射","图3.3-1","波的反射、折射和衍射",75],["waverefraction","深浅水中的折射","图3.3-2","波的反射、折射和衍射",76],["ripplediffraction","水波通过宽窄狭缝","图3.3-3","波的反射、折射和衍射",76],["ropesuperposition","观察波的叠加","图3.4-1","波的干涉",78],["waveinterference","水波的干涉图样","图3.4-2","波的干涉",79],["totalreflection","观察全反射现象","图4.2-1","全反射",94],["glasspins","用插针法测量玻璃砖折射率","图4.1-3","光的折射",91],["doubleslit","用双缝干涉测量光的波长","图4.4-1","实验：用双缝干涉测量光的波长",105],["polarization","自然光通过偏振片的实验结果","图4.6-3","光的偏振 激光",113]]},"wuli-hsx2":{"t":"物理 选择性必修第二册","L":[["amperedirection","观察安培力的方向","图1.1-1","磁场对通电导线的作用力",6],["lorentzbeam","洛伦兹力演示仪","图1.3-2","带电粒子在匀强磁场中的运动",18],["lenzcoil","探究影响感应电流方向的因素","图2.1-1","楞次定律",29],["faradaydrop","探究感应电动势大小的影响因素","图2.2-1","法拉第电磁感应定律",34],["selfinductionon","观察通电自感","图2.4-1","互感和自感",45],["selfinductionoff","观察断电自感","图2.4-3","互感和自感",45],["acgenerator","观察交变电流的方向","图3.1-2","交变电流",54],["transformer","探究变压器原、副线圈电压与匝数的关系","图3.3-2","变压器",63],["lcoscillation","观察振荡电路中电压的波形","图4.1-1","电磁振荡",75],["photoresistor","观察光敏电阻特性","图5.2-2","常见传感器的工作原理及应用",101],["thermistor","观察热敏电阻特性","实验","常见传感器的工作原理及应用",103],["dooralarm","门窗防盗报警装置","图5.3-2","利用传感器制作简单的自动控制装置",107],["lightswitch","用光敏电阻制作光控开关","图5.3-5","利用传感器制作简单的自动控制装置",109]]},"wuli-hsx3":{"t":"物理 选择性必修第三册","L":[["capillarity","观察毛细现象","图2.5-6","液体的表面张力",42],["surfacetension","观察肥皂膜和棉线的变化","图2.5-2","液体",40],["brownianmotion","用显微镜观察炭粒的运动","图1.1-3","分子动理论的基本内容",7],["gasisotherm","探究气体等温变化的规律","图2.2-1","气体的等温变化",27],["oilfilm","用油膜法估测油酸分子的大小","图1.2-2","用油膜法估测油酸分子的大小",12]]},"huaxue-hs1":{"t":"化学 必修第一册","L":[["naburn","钠在空气中燃烧","图2-3","钠及其化合物",39],["nawater","钠与水反应","图2-4","钠及其化合物",40],["nahco3","加热NaHCO₃或Na₂CO₃","图2-7","钠及其化合物",43],["h2cl2","H₂在Cl₂中燃烧","图2-12","氯及其化合物",49],["cl2bleach","干燥的氯气使有色鲜花变色","图2-14","氯及其化合物",50],["na2o2","过氧化钠与水反应","图2-5","钠及其化合物",41],["molsol","向容量瓶中转移溶液","图2-25","物质的量",63],["dianzhi","试验物质的导电性","图1-9","离子反应",18],["ionreact","离子反应","实验1-3","离子反应",21],["feoh2","Fe(OH)₃和Fe(OH)₂的生成","图3-8","铁及其化合物",75],["kwater","钾与水反应","图4-9","原子结构与元素周期表",104],["period3","第三周期元素性质的递变","探究","元素周期律",113]]},"huaxue-hs2":{"t":"化学 必修第二册","L":[["galvanic","原电池实验","图6-6","化学反应与能量变化",40],["so2bleach","二氧化硫的漂白作用","图5-3","硫及其化合物",8],["cuh2so4","浓硫酸与铜反应","图5-6","硫及其化合物",9],["no2water","二氧化氮溶于水的实验","图5-10","氮及其化合物",17],["fountain","氨溶于水的喷泉实验","图5-11","氮及其化合物",17],["cuhno3","硝酸与铜反应","图5-14","氮及其化合物",19],["rate","化学反应速率的影响因素","实验活动7","实验活动7 化学反应速率的影响因素",62],["saltions","用化学沉淀法去除粗盐中的杂质离子","实验活动4","实验活动4 用化学沉淀法去除粗盐中的杂质离子",33],["esterprep","乙酸乙酯的制备装置示意图","图7-22","乙醇与乙酸",84],["ballstick","搭建球棍模型认识有机化合物分子结构的特点","实验活动8","实验活动8 搭建球棍模型认识有机化合物分子结构的特点",99],["ch4cl2","甲烷与氯气反应","图7-8","认识有机化合物",68],["c2h4br2","乙烯与溴反应","图7-11","乙烯与有机高分子材料",72],["ethanolox","乙醇的催化氧化","图7-20","乙醇与乙酸",82]]},"huaxue-hsx1":{"t":"化学 选择性必修1","L":[["eqconc","浓度对化学平衡的影响","实验2-1","化学平衡",41],["eqtemp","温度对化学平衡的影响","图2-7","化学平衡",43],["eqpressure","压强对化学平衡的影响","图2-6","化学平衡",42],["titration","强酸与强碱的中和滴定","实验活动2","实验活动2 强酸与强碱的中和滴定",95],["saltbridge","锌铜原电池示意图","图4-1","原电池",100],["cucl2","氯化铜溶液的电解装置示意图","图4-9","电解池",108],["weakacid","盐酸与醋酸的比较","实验3-1","电离平衡",62],["pptconvert","沉淀的转化（Ⅰ）","图3-15","沉淀溶解平衡",87],["ferust","铁钉的吸氧腐蚀实验","图4-21","金属的腐蚀与防护",116],["neutheat","简易量热计示意图","图1-3","反应热",9]]},"huaxue-hsx2":{"t":"化学 选择性必修2","L":[["vsepr","研究与实践 制作分子的空间结构模型","问题","分子的空间结构",51]]},"huaxue-hsx3":{"t":"化学 选择性必修3","L":[["silvermirror","乙醛的银镜反应","图3-17","醛 酮",73],["ethanolelim","乙醇的消去反应","图3-9","醇 酚",65]]},"shuxue-7s":{"t":"数学 七年级上册","L":[["fufu","有理数的乘法法则","思考","有理数的乘法",44],["zhankai","展开图","图6.1-9","立体图形与平面图形",159]]},"shuxue-8s":{"t":"数学 八年级上册","L":[["riverhorse","牧民饮马","图2","综合与实践 最短路径问题",100]]},"shuxue-8x":{"t":"数学 八年级下册","L":[["gougu","勾股定理的猜想","图20.1-3","勾股定理及其应用",30],["yici","一次函数的图象","图23.2-3","一次函数的图象和性质",125],["mayi","复习题 长方体石凳上的最短路径","问题","第二十章 勾股定理 复习题",50]]},"shuxue-9s":{"t":"数学 九年级上册","L":[["inscribed","圆周角","图29.2-5","圆周角",133],["touhu","抛物线的平移","图26.2-8","二次函数 y=a(x−h)²+k 的图象和性质",45],["peifang","怎样解方程 x²+6x+4=0","思考","配方法",13],["fanbili","反比例函数的图象","图27.2-1","反比例函数的图象和性质",74],["zhanfang","圆锥的侧面展开图","图29.3-6","弧长和扇形面积",143]]},"shuxue-7x":{"t":"数学 七年级下册","L":[["budengshi","不等式的性质3","问题","不等式的性质",131]]}};
 
 /* ===== 活页库：复刻活页课本的「册 → 节 → 活页 → 实验/原页」===== */
 var LS = {st:'j', bid:'', q:''};
@@ -5290,6 +5335,34 @@ function shfDraw(){
     });
     html += '</div>';
   });
+  if(typeof KG_LIVE !== "undefined" && typeof LAB_COURSES !== "undefined"){
+    var localIds = {};
+    LAB_COURSES.forEach(function(c){ localIds[c.id] = 1; });
+    var webN = 0;
+    Object.keys(KG_LIVE).forEach(function(bid){
+      var bk = KG_LIVE[bid]; if(!bk || !bk.L) return;
+      var senior = /必修/.test(bk.t || "");
+      if(SHF.st === 'j' && senior) return;
+      if(SHF.st === 's' && !senior) return;
+      var rows = bk.L.filter(function(x){
+        if(localIds[x[0]]) return false;
+        if(!q) return true;
+        return (x[1] + ' ' + (x[3] || '') + ' ' + bk.t).toLowerCase().indexOf(q) >= 0;
+      });
+      if(!rows.length) return;
+      if(!webN) html += '<div class="shf-split"><b>Web 版活页</b><span>本地暂无 3D 场景的 ' + '这些活页在 livebook 有完整 3D 版，点开即看（CC BY-NC-SA 4.0）</span></div>';
+      webN += rows.length;
+      html += '<div class="shf-bk-h"><b>' + bk.t + '</b><span>Web 版 ' + rows.length + ' 张 · livebook</span></div><div class="shf-grid">';
+      rows.forEach(function(x){
+        html += '<a class="shf-c wb-c" href="' + LB_WEB + bid + '#live=' + encodeURIComponent(x[0]) + '" target="_blank" rel="noopener">'
+          + '<span class="t">' + esc(x[1]) + '</span>'
+          + '<span class="m">' + esc(x[3] || bk.t) + '</span>'
+          + '<span class="r"><i class="fig">' + esc(x[2] || '') + '</i>' + (x[4] ? '<i>P' + x[4] + '</i>' : '') + '<i class="wb">Web 版</i></span>'
+          + '</a>';
+      });
+      html += '</div>';
+    });
+  }
   body.innerHTML = html || '<div class="shf-empty">没搜到，换个词试试：电解水 / 凸透镜 / 制取</div>';
   var tip = document.getElementById('shfQ');
   if(tip && !tip.dataset.bound){
@@ -11511,6 +11584,26 @@ var BK_PAGE_MAP = {"dili-7s":[14,15,16,22,23,24,27,28,29,31,32,33,71,72,73,77,78
 var BKL = { st: "义教", sub: "all" };
 var BKL_SUB = [["chemistry","化学"],["physics","物理"],["math","数学"],["english","英语"],["geography","地理"]];
 
+/* ===== 外部 Web 版：本站在线地址 + 活页课本（livebook，CC BY-NC-SA 4.0） ===== */
+var MY_WEB = "https://drem6365.github.io/k12-atlas/";
+var LB_WEB = "https://livebook.derekfuture.club/?book=";
+function lbLessons(bid){
+  var x = (typeof KG_LIVE !== "undefined") ? KG_LIVE[bid] : null;
+  return (x && x.L) ? x.L : [];
+}
+function lbNorm(v){ return String(v == null ? "" : v).replace(/[\s·,，;；、（）()【】\[\]]/g, ""); }
+function lbForNode(bo){
+  if(!bo || !bo.b) return [];
+  var list = lbLessons(bo.b.id); if(!list.length) return [];
+  var k = lbNorm(bo.ch), p = Number(bo.page) || 0, out = [];
+  list.forEach(function(x){
+    var sec = lbNorm(x[3]);
+    if(!sec) return;
+    if((k && (k.indexOf(sec) >= 0 || sec.indexOf(k) >= 0)) || (p && Math.abs((Number(x[4]) || -999) - p) <= 2)) out.push(x);
+  });
+  return out.slice(0, 6);
+}
+
 function bklOf(){
   var out = [];
   if(typeof KG_BOOKS === "undefined") return out;
@@ -11571,12 +11664,14 @@ function bklDraw(){
     var cover = '<img src="' + (x.m.c || "") + '" alt="" loading="lazy" referrerpolicy="no-referrer"'
       + ' onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'books/' + x.b.id + '/hi/001.jpg\';}else{this.style.display=\'none\'}">';
     return '<div class="bkl-c">'
-      + '<div class="cv">' + cover + '<span class="ph">' + (sub2.charAt(0) || "书") + "</span></div>"
+      + '<div class="cv">' + cover + '<span class="ph"><b>' + (sub2 || "课本") + "</b><i>" + vol + "</i></span></div>"
       + '<div class="tx">' + sub2 + " " + vol + "</div>"
-      + '<div class="mt">人教版 · ' + (x.m.x === "义教" ? "六三学制" : "高中") + " · " + (x.b.n || "?") + " 页 · <a href=\"https://book.pep.com.cn/" + x.m.p + "/\" target=\"_blank\" rel=\"noopener\" style=\"color:#2f7be0\">官网</a></div>"
+      + '<div class="mt">' + (x.m.x === "义教" ? "六三" : "高中") + " · " + (x.b.n || "?") + " 页" + (lbLessons(x.b.id).length ? " · 活页 " + lbLessons(x.b.id).length + " 张" : "") + " · <a href=\"https://book.pep.com.cn/" + x.m.p + "/\" target=\"_blank\" rel=\"noopener\" style=\"color:#2f7be0\">官网</a></div>"
       + '<div class="ac">'
       + '<button data-bklread="' + x.b.id + '|1">翻原页</button>'
       + '<button data-bkopen="' + x.b.id + '">整册</button>'
+      + '<a class="wb" href="' + MY_WEB + '#book=' + x.b.id + '" target="_blank" rel="noopener" title="在浏览器里打开线上版，从这一册开始">Web 版</a>'
+      + (lbLessons(x.b.id).length ? '<a class="wb" href="' + LB_WEB + x.b.id + '" target="_blank" rel="noopener" title="活页课本网站 · 这一册的 3D 活页">活页</a>' : '')
       + "</div></div>";
   }).join("");
 }
@@ -11608,6 +11703,8 @@ var BKR = { bid: null, p: 1, mode: null, zoom: 1, x: 0, y: 0, built: false, open
 function bkrBook(bid){ return (typeof KG_BOOKS !== "undefined" ? KG_BOOKS : []).filter(function(b){ return b.id === bid; })[0]; }
 function bkrPages(bid){ return (BK_PAGE_MAP[bid] || []).slice(); }
 function bkrPad(n){ return ("00" + n).slice(-3); }
+function bkrBase(){ var v = ""; try{ v = localStorage.getItem("bkr.src") || ""; }catch(e){} return String(v).replace(/\/+$/, ""); }
+function bkrImg(bid, p){ return (bkrBase() ? bkrBase() + "/books/" + bid : "books/" + bid) + "/hi/" + bkrPad(p); }
 function bkrMax(b){ var l = bkrPages(b.id); return Math.max(b.n || 0, l.length ? l[l.length - 1] : 0) || 1; }
 function bkrChapterAt(b, p){
   var hit = "";
@@ -11786,11 +11883,13 @@ function bkrRender(){
   $("bkrSpread").innerHTML = ps.map(function(p){
     if(list.indexOf(p) < 0){
       return '<figure class="bkr-pg miss" data-p="' + p + '"><div><b>P' + p + '</b>'
-        + '<span>这一页还没有收录扫描图。' + (pep ? "可以先在人教官网读这一页。" : "") + "</span>"
+        + '<span>这一页还没有收录扫描图。' + (bkrBase() ? "当前图源里也没有这一页。" : "线上版不含扫描页（版权原因）。") + "</span>"
+        + '<span class="bkr-srcrow">'
         + (pep ? '<a href="https://book.pep.com.cn/' + pep + '/" target="_blank" rel="noopener">去人教官网读</a>' : "")
-        + "</div></figure>";
+        + '<button type="button" data-bkrsrc="1">' + (bkrBase() ? "改图源地址" : "设图源地址") + "</button>"
+        + "</span></div></figure>";
     }
-    return '<figure class="bkr-pg" data-p="' + p + '"><img src="books/' + b.id + '/hi/' + bkrPad(p)
+    return '<figure class="bkr-pg" data-p="' + p + '"><img src="' + bkrImg(b.id, p)
       + '.jpg" alt="P' + p + '" draggable="false" loading="eager"><figcaption>P' + p + "</figcaption></figure>";
   }).join("");
   bkrFit(); bkrZoom(1, true);
@@ -11808,7 +11907,7 @@ function bkrRender(){
   if(!strip.dataset.bid || strip.dataset.bid !== b.id){
     strip.dataset.bid = b.id;
     strip.innerHTML = list.map(function(p){
-      return '<button data-bkrgo="' + p + '" title="P' + p + '"><img src="books/' + b.id + '/hi/' + bkrPad(p) + '.jpg" alt="" loading="lazy"></button>';
+      return '<button data-bkrgo="' + p + '" title="P' + p + '"><img src="' + bkrImg(b.id, p) + '" alt="" loading="lazy"></button>';
     }).join("");
   }
   Array.prototype.forEach.call(strip.children, function(el){
@@ -11883,7 +11982,7 @@ function bkReader(bid, p){
   bkrRender();
 }
 
-window.__bkReader = bkReader;
+window.__bkReader = bkReader; window.__sel = selectTopic;;
 
 function bkrClose(){
   var root = $("bkRoot");
@@ -11894,6 +11993,52 @@ function bkrClose(){
   if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
 }
 
+/* ================= Web 版深链 / 图源地址 v9 ================= */
+function lbHash(str){
+  var raw = String(str == null ? (location.hash || "") : str).replace(/^#/, "");
+  if(!raw) return;
+  var q = {};
+  raw.split("&").forEach(function(kv){ var a = kv.split("="); if(a[0]) q[decodeURIComponent(a[0])] = decodeURIComponent(a[1] || ""); });
+  if(q.book && typeof KG_BOOKS !== "undefined" && KG_BOOKS.some(function(b){ return b.id === q.book; })){
+    if(typeof bklClose === "function"){} else {}
+    Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"), function(d){ try{ d.close(); }catch(e){} });
+    var ov = document.getElementById("pgOv"); if(ov) ov.classList.remove("on");
+    if(typeof bkReader === "function") bkReader(q.book, Number(q.p) || 0);
+    return;
+  }
+  if(q.lib){
+    var m = BOOK_PEP[q.lib];
+    if(m){ BKL.st = m.x; BKL.sub = "all"; }
+    if(typeof bklOpen === "function") bklOpen();
+    setTimeout(function(){
+      var card = document.querySelector('#bklGrid [data-bkopen="' + q.lib + '"]');
+      var box = card && card.closest(".bkl-c");
+      if(box){ box.scrollIntoView({block: "center"}); box.style.outline = "3px solid #f97316"; box.style.outlineOffset = "2px";
+        setTimeout(function(){ box.style.outline = ""; }, 2600); }
+    }, 260);
+    return;
+  }
+  if(q.lab && typeof labSetCourse === "function"){
+    var i = LAB_COURSES.map(function(c){ return c.id; }).indexOf(q.lab);
+    if(i >= 0){ labSetCourse(i); if(typeof openLab === "function") openLab(); }
+  }
+}
+function bkrSrcAsk(){
+  var cur = bkrBase();
+  var v = window.prompt("图源地址：放 books/<册号>/hi/001.jpg 的那个网址（例如 https://你的图床/k12）。留空则用本地 books/ 目录。", cur || "");
+  if(v === null) return;
+  v = String(v).trim();
+  try{ if(v) localStorage.setItem("bkr.src", v); else localStorage.removeItem("bkr.src"); }catch(e){}
+  if(typeof bkrRender === "function") bkrRender();
+  if(typeof bkrStrip === "function") bkrStrip();
+}
+document.addEventListener("click", function(e){
+  var t = e.target && e.target.closest ? e.target.closest("[data-bkrsrc]") : null;
+  if(t){ e.preventDefault(); bkrSrcAsk(); return; }
+});
+window.addEventListener("hashchange", function(){ lbHash(); });
+var __INIT_HASH = location.hash;
+setTimeout(function(){ if(__INIT_HASH) lbHash(__INIT_HASH); }, 1100);
 })();
 </script>
 <!-- ===== 弹层：教材书库（人教电子课本 · 按学段学科分册） ===== -->
