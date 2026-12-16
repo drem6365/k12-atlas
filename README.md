@@ -2,6 +2,8 @@
 
 一个可直接双击打开、也可部署成静态站点的教学工具。全部内容内联在 `K12小初高.html` 一个文件里，不依赖任何外链脚本、接口或密钥。
 
+**线上版**：<https://drem6365.github.io/k12-atlas/> ｜ 仓库：<https://github.com/drem6365/k12-atlas>（也发布在豆包：<https://lcnpbnju90i1.doubao.link/app/app_17kwvhcg83w>）
+
 ## 现在有什么
 
 | 模块 | 内容 |
@@ -18,7 +20,8 @@
 课本页图不在网页里，而是运行时从同目录的 `books/<册号>/hi/<三位页码>.jpg` 读取，例如 `books/huaxue-9s/hi/049.jpg`。
 
 - 把 `books` 文件夹放在 `K12小初高.html` 同目录，课本页立刻可看、可放大。
-- 没有 `books` 文件夹时，课本页仍会显示该页的知识点与相关 3D 实验，只是图区给出提示。
+- 没有 `books` 文件夹时，课本页仍会显示该页的知识点与相关 3D 实验，图区改为「在人教官网读这一册」的入口。
+- **`books/` 不入 Git 仓库**（教材扫描页版权归人教社，仅本地个人教学使用）；当前本地已有 26 册 620 页，清单见 `_tools/pep_need_pages.json`，抓取脚本 `_tools/fetch_pep_pages.py`。
 
 册号：`huaxue-9s / huaxue-9x / huaxue-hs1 / huaxue-hs2 / huaxue-hsx1 / huaxue-hsx2 / huaxue-hsx3`、`wuli-8s / wuli-8x / wuli-9 / wuli-hs1 / wuli-hs2 / wuli-hs3 / wuli-hsx1 / wuli-hsx2 / wuli-hsx3`、`shuxue-7s … shuxue-9s`、`yingyu-7s … yingyu-9s`、`dili-7s … dili-xb2`。
 
@@ -40,8 +43,8 @@ python3 -m http.server 8000
 
 ## 发布
 
+- GitHub Pages（主）：<https://drem6365.github.io/k12-atlas/>，推 `master` 由 `.github/workflows/pages.yml` 自动构建 `K12小初高.html` 为首页
 - 豆包应用：`app_17kwvhcg83w`，线上 <https://lcnpbnju90i1.doubao.link/app/app_17kwvhcg83w>
-- GitHub Pages：推到仓库后由 `.github/workflows/pages.yml` 自动发布 `K12小初高.html`
 
 ## 改动约定
 
@@ -54,9 +57,13 @@ python3 -m http.server 8000
 
 ```
 K12小初高.html                     成品（唯一交付物）
-实验操作规范_分步动画规则_v0.1.md   分步动画与操作判定规范
-_qa/sh.py                          Playwright 截图自检脚本
-_tools/pack_books.py               页图整理工具（压缩包/目录 → books/ 结构）
+活页素材库.md / .json              9 份活页课本的 219 张交互场景拆解（探究题、分步、器材、结论）
 完善清单.md                        逐条推进的完善任务表
+实验操作规范_分步动画规则_v0.1.md   分步动画与操作判定规范
+_tools/pack_books.py               页图整理工具（压缩包/目录 → books/ 结构）
+_tools/fetch_pep_pages.py          人教电子课本按需抓页（large→mobile 回退、断点续跑）
+_tools/pep_need_pages.json         620 页按需清单
+_tools/pep_books.json              33 册册号 → 人教书号
+_qa/sh.py                          Playwright 截图自检脚本
 .github/workflows/pages.yml        GitHub Pages 自动发布
 ```
