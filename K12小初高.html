@@ -855,7 +855,7 @@ body.teacher #navClass,body.teacher #navHot{display:inline-flex}
   .lv-main{grid-template-columns:320px minmax(0,1fr) 340px}
   .lv-left{width:320px}
 }
-@media (max-width:900px){
+@media (max-width:1120px){
   .lv-main{display:flex;flex-direction:column;overflow-y:auto}
   .lv-stage{flex:0 0 auto;height:44vh;min-height:260px}
   .lv-left{width:100%!important;flex:0 0 auto;border-right:0;border-top:1px solid var(--line);max-height:none}
@@ -991,7 +991,7 @@ body.teacher #navClass,body.teacher #navHot{display:inline-flex}
 }
 
 /* 手机 / 平板 / 白板：实验台铺满视口，五带可滚动，画布不被横向裁切 */
-@media (max-width:900px){
+@media (max-width:1120px){
   #labDlg.lab-dlg{width:100vw !important;max-width:100vw !important;height:100dvh;max-height:100dvh !important;border-radius:0;margin:0;overflow:hidden}
   #labDlg .labv{width:100% !important;min-width:0 !important;height:100%;grid-template-rows:auto auto auto minmax(0,1fr) auto !important;grid-template-columns:minmax(0,1fr) !important}
   #labDlg .lv-head{flex-wrap:wrap;row-gap:6px;padding:8px 10px}
@@ -1359,6 +1359,38 @@ html,body{overflow-x:hidden;max-width:100%}
 .bkl-c .cv .ph b{font-size:13px;color:#8b97a3;font-weight:700}
 .bkl-c .cv .ph i{font-style:normal;font-size:11px;color:#a9b4bf}
 .bkl-c .cv>span.ph{position:absolute;inset:0;display:grid;place-content:center;gap:4px;text-align:center;background:linear-gradient(160deg,#f5f8fb,#e7edf3)}
+
+/* ===== v10 展台分层：底部信息坞（画布让出高度，文字不再压模型） ===== */
+#lvStage{--dockH:96px}
+#labCanvas{height:calc(100% - var(--dockH))!important}
+#lvTray{position:absolute!important;left:8px!important;right:calc(50% + 5px)!important;top:auto!important;bottom:8px!important;
+  max-height:calc(var(--dockH) - 16px)!important;overflow:auto!important;z-index:7!important;
+  box-shadow:0 6px 18px rgba(6,12,20,.16)}
+#lvTell{position:absolute!important;left:calc(50% + 5px)!important;right:8px!important;top:auto!important;bottom:8px!important;
+  max-width:none!important;max-height:calc(var(--dockH) - 16px)!important;overflow:auto!important;z-index:8!important}
+#lvLegend{left:8px!important;right:auto!important;top:auto!important;bottom:calc(var(--dockH) + 4px)!important;
+  max-width:58%!important;max-height:38px!important;overflow:hidden!important;z-index:6!important}
+#lcBar{left:auto!important;right:8px!important;bottom:calc(var(--dockH) + 4px)!important;z-index:6!important}
+#lvHud{right:8px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+  max-height:calc(100% - var(--dockH) - 84px)!important;overflow:auto!important;z-index:6!important}
+#lvStage .lv-badge{left:8px!important;top:8px!important;bottom:auto!important;right:auto!important;max-width:calc(100% - 200px)!important}
+
+@media (max-width:1120px){
+  #lvStage{--dockH:78px}
+  #lvTray{left:8px!important;right:calc(50% + 5px)!important;max-height:calc(var(--dockH) - 16px)!important;padding:6px 9px!important}
+  #lvTell{left:calc(50% + 5px)!important;right:8px!important;max-height:calc(var(--dockH) - 16px)!important}
+  #lvLegend{bottom:calc(var(--dockH) + 4px)!important;max-width:calc(100% - 130px)!important}
+  #lvHud{max-height:calc(100% - var(--dockH) - 96px)!important}
+}
+@media (max-width:560px){
+  #lvStage{--dockH:132px}
+  #lvTray{left:8px!important;right:8px!important;bottom:6px!important;max-height:46px!important}
+  #lvTell{left:8px!important;right:8px!important;bottom:58px!important;max-height:64px!important}
+  #lvTray .tt{font-size:11px!important}
+  #lvStage .lv-badge{display:none!important}
+  #lvLegend{max-width:calc(100% - 96px)!important;font-size:11px!important;max-height:32px!important}
+}
+
 </style>
 </head>
 <body>
