@@ -7616,9 +7616,9 @@ var LAB_COURSES = [
   steps: [
     { tag: "找支点", do: "把杠杆尺放在支架上，找到能转动的支点。", see: "支点在中间，两边可以上下摆动", read: ["支点是转动中心"] },
     { tag: "挂等重", do: "两边同位置挂相同钩码。", see: "杠杆保持水平平衡", read: ["等重等距→平衡"] },
-    { tag: "改变距离", do: "左边挂 2 个在 2 格处，右边挂 1 个在 4 格处。", see: "仍然平衡：2×2 = 1×4", read: ["力×距离相等即平衡"] },
-    { tag: "省力杠杆", do: "让动力臂比阻力臂长。", see: "用较小的力就能撬起较重的物体", read: ["动力臂长→省力"] },
-    { tag: "费力杠杆", do: "让动力臂比阻力臂短。", see: "费力但省距离，如筷子、钓鱼竿", read: ["动力臂短→费力"] },
+    { tag: "改变距离", do: "左边 2 个挂在 2 格处，把右侧滑块调到 1 个（挂在 4 格处）。", see: "右侧滑到 1 个时横梁回到水平：2×2 = 1×4；右侧留在 2 个则右端下沉", read: ["力×距离相等即平衡"] },
+    { tag: "省力杠杆", do: "左侧移到 4 格处、右侧留在 2 格处，把左侧滑块调到 1 个。", see: "左侧 1 个就能平衡右侧 2 个：1×4 = 2×2，动力臂越长越省力", read: ["动力臂长→省力"] },
+    { tag: "费力杠杆", do: "左侧 1 格、右侧 3 格，把左侧滑块调到 3 个。", see: "左侧要 3 个才能平衡右侧 1 个：3×1 = 1×3，费力但省距离，如筷子、钓鱼竿", read: ["动力臂短→费力"] },
     { tag: "对上生活", do: "把杠杆和撬棍、剪刀、天平对上。", see: "撬棍省力、筷子费力、天平等臂", read: ["三类杠杆"] }
   ],
   life: [
@@ -7684,7 +7684,7 @@ var LAB_COURSES = [
     { t: "pearfun", x: .95, z: 1.45, name: "梨形分液漏斗", labelY: 2.55, labelW: 2.3 }
   ] }
 }]
-var LAB_G3D2 = {"iron":{"kit":[{"t":"tube","x":-1.55,"z":0.55,"r":0.22,"h":1.9,"liq":"#bfe3c6","lh":0.45,"name":"FeCl₂","labelY":1.5,"labelW":2.35},{"t":"tube","x":-0.75,"z":0.55,"r":0.22,"h":1.9,"liq":"#e0b05a","lh":0.45,"name":"FeCl₃","labelY":3.2,"labelW":2.35},{"t":"tube","x":0.05,"z":0.55,"r":0.22,"h":1.9,"liq":"#dfe9f2","lh":0.5,"name":"铁+盐酸","labelY":1.5,"labelW":2.11},{"t":"bottle","x":0.95,"z":-0.5,"r":0.42,"h":1.25,"liq":"#eef4f8","lh":0.5,"name":"KSCN","labelY":2.4,"labelW":2.11},{"t":"bottle","x":1.6,"z":-0.5,"r":0.42,"h":1.25,"liq":"#d7e8b8","lh":0.5,"name":"氯水","labelY":3.2,"labelW":1.63},{"t":"bottle","x":1.6,"z":0.62,"r":0.42,"h":1.25,"liq":"#e6f0f6","lh":0.5,"name":"NaOH","labelY":1.5,"labelW":2.11}],"fx":{"1":{"0":{"op":0.5}},"2":{"0":{"color":"#8f1d2c","op":0.9}},"3":{"0":{"color":"#d9e3c9","op":0.85}},"4":{"1":{"color":"#8a4a24","op":0.95}},"5":{"2":{"color":"#bcd8b6","bub":1}},"6":{"2":{"bub":0}}}},"sodium":{"kit":[{"t":"beaker","x":-1.15,"z":0,"r":0.62,"h":1.12,"liq":"#cfe9f7","lh":0.7,"name":"水 · 250 mL","labelY":2.4,"labelW":2.7},{"t":"block","x":-1.15,"z":0,"y":1.45,"w":0.18,"h":0.18,"d":0.18,"color":"#c6ccd4","name":"钠块","labelY":1.5,"labelW":1.63},{"t":"tube","x":0.15,"z":0.5,"r":0.22,"h":1.4,"liq":"#cfe9f7","lh":0.45,"name":"小试管 · H₂","labelY":1.5,"labelW":2.7},{"t":"bottle","x":1.15,"z":-0.55,"r":0.4,"h":1.15,"liq":"#f6dfe6","lh":0.5,"name":"酚酞","labelY":2.4,"labelW":1.63},{"t":"block","x":1.35,"z":0.62,"w":0.5,"h":0.26,"d":0.5,"color":"#d9c9a8","metal":0.05,"rough":0.9,"name":"湿沙","labelY":1.5,"labelW":1.63}],"fx":{"2":{"1":{"vis":0},"0":{"bub":1,"color":"#d8ecf8"}},"3":{"0":{"color":"#e05a86"}},"4":{"0":{"bub":0}},"5":{"0":{"color":"#f2c94c"}}}},"flame":{"kit":[{"t":"burner","x":-0.55,"z":0.35,"fcolor":"#9fd4ff"},{"t":"rod","x":-1.5,"z":0.35,"h":1.5,"tilt":0.07,"name":"铂丝","labelY":3.2,"labelW":1.63},{"t":"bottle","x":-1.5,"z":-0.55,"r":0.4,"h":1.15,"liq":"#e9f2f8","lh":0.5,"name":"稀盐酸","labelY":1.5,"labelW":1.87},{"t":"block","x":0.7,"z":-0.55,"w":0.38,"h":0.24,"d":0.38,"color":"#f6f8fb","metal":0.05,"rough":0.7,"name":"NaCl","labelY":1.5,"labelW":2.11},{"t":"block","x":1.5,"z":-0.55,"w":0.38,"h":0.24,"d":0.38,"color":"#dbe6f2","metal":0.05,"rough":0.7,"name":"KCl","labelY":2.4,"labelW":1.87},{"t":"pane","x":0.7,"z":0.62,"w":0.6,"h":0.6,"color":"#2f6bd8","op":0.55,"name":"钴玻璃","labelY":1.5,"labelW":1.87}],"fx":{"2":{"0":{"flame":"#a8d8ff"}},"3":{"0":{"flame":"#ffcf3a"}},"4":{"0":{"flame":"#b06bff"}},"5":{"0":{"flame":"#f2913a"}},"6":{"0":{"flame":"#a8d8ff"}}}},"candle":{"kit":[{"t":"candle","x":-1.1,"z":0.35,"r":0.3,"h":1.15,"name":"蜡烛","labelY":2.4,"labelW":1.63},{"t":"bottle","x":0.35,"z":-0.55,"r":0.4,"h":1.15,"liq":"#eef5ee","lh":0.5,"name":"石灰水","labelY":2.4,"labelW":1.87},{"t":"block","x":0.35,"z":0.6,"w":0.42,"h":0.16,"d":0.32,"color":"#f2ece0","metal":0.02,"rough":0.85,"name":"白瓷板","labelY":1.5,"labelW":1.87},{"t":"block","x":1.35,"z":0.6,"w":0.24,"h":0.07,"d":0.24,"color":"#f7f3e8","metal":0.02,"rough":0.8,"name":"蜡块","labelY":1.5,"labelW":1.63},{"t":"beaker","x":-1.1,"z":0.35,"y":1.7,"r":0.48,"h":0.8,"liq":"#eaf3f8","lh":0.04}],"fx":{"0":{"4":{"vis":0}},"1":{"0":{"flame":"#ffcf66"}},"2":{"4":{"vis":1,"color":"#e7f3fb","lh":0.06}},"3":{"4":{"vis":0},"1":{"color":"#cfd9d3","op":0.92}},"4":{"0":{"vis":0}},"5":{"0":{"vis":1,"flame":"#ffd27a"}}}},"o2prop":{"kit":[{"t":"bottle","x":-1.35,"z":0.5,"r":0.42,"h":1.3,"liq":"#d9ecfb","lh":0.28,"name":"O₂ 瓶","labelY":1.5,"labelW":2.11},{"t":"dish","x":-1.35,"z":-0.55,"y":1.72,"r":0.22,"name":"铁丝","labelY":1.5,"labelW":1.63},{"t":"dish","x":-0.45,"z":-0.55,"y":1.72,"r":0.22,"liq":"#f2c94c","name":"硫粉","labelY":2.4,"labelW":1.63},{"t":"block","x":0.45,"z":-0.55,"y":1.72,"w":0.28,"h":0.18,"d":0.28,"color":"#3a3a3a","metal":0.1,"rough":0.9,"name":"木炭","labelY":1.5,"labelW":1.63},{"t":"bottle","x":1.4,"z":0.5,"r":0.4,"h":1.15,"liq":"#eef5ee","lh":0.5,"name":"石灰水","labelY":1.5,"labelW":1.87}],"fx":{"0":{"0":{"color":"#f6efe2","op":0.9}},"1":{"0":{"color":"#aec8ff","op":0.9}},"2":{"0":{"color":"#e6eef2","op":0.95}},"4":{"4":{"color":"#f4f8f5","op":0.95}}}},"diffusion":{"kit":[{"t":"beaker","x":-1.0,"z":0.35,"r":0.58,"h":1.0,"liq":"#cfe9f7","lh":0.72,"name":"冷水","labelY":2.4,"labelW":1.63},{"t":"beaker","x":0.15,"z":0.35,"r":0.58,"h":1.0,"liq":"#cfe9f7","lh":0.72,"name":"热水","labelY":1.5,"labelW":1.63},{"t":"block","x":1.3,"z":-0.5,"w":0.32,"h":0.14,"d":0.32,"color":"#c0392b","metal":0.02,"rough":0.7,"name":"品红","labelY":1.5,"labelW":1.63}],"fx":{"0":{"0":{"color":"#e6a9bd","op":0.8},"1":{"color":"#d07f9c","op":0.8}},"1":{"0":{"color":"#cf7f96"},"1":{"color":"#a83f63"}},"2":{"1":{"color":"#8e2f4f"}}}},"mass":{"kit":[{"t":"flask","x":-1.25,"z":0,"r":0.6,"h":1.5,"liq":"#7fb2d8","lh":0.4,"name":"锥形瓶 · CuSO₄","labelY":2.4,"labelW":2.7},{"t":"block","x":-1.25,"z":0,"y":1.65,"w":0.1,"h":0.42,"d":0.1,"color":"#9aa3af","metal":0.8,"rough":0.3,"name":"铁钉","labelY":1.5,"labelW":1.63},{"t":"stopper","x":-1.25,"z":0,"y":2.1},{"t":"block","x":0.8,"z":0,"w":1.25,"h":0.52,"d":0.85,"color":"#5b6470","metal":0.4,"rough":0.5,"name":"托盘天平","labelY":1.5,"labelW":2.11},{"t":"block","x":1.85,"z":0.62,"w":0.3,"h":0.24,"d":0.3,"color":"#c9ced6","metal":0.75,"rough":0.35,"name":"砝码","labelY":1.5,"labelW":1.63}],"fx":{"1":{"1":{"vis":0},"0":{"color":"#4f9e73"}},"3":{"2":{"vis":0}}}},"burn":{"kit":[{"t":"block","x":-1.15,"z":0,"y":1.24,"w":1.9,"h":0.05,"d":0.7,"color":"#c98f4a","metal":0.6,"rough":0.4,"name":"薄铜片","labelY":3.2,"labelW":1.87},{"t":"dish","x":-1.7,"z":0,"y":1.32,"r":0.24,"liq":"#f2d24a","name":"白磷","labelY":1.5,"labelW":1.63},{"t":"dish","x":-0.5,"z":0,"y":1.32,"r":0.24,"liq":"#b03a2e","name":"红磷","labelY":2.4,"labelW":1.63},{"t":"block","x":0.9,"z":0.1,"y":0.95,"w":0.16,"h":0.16,"d":0.16,"color":"#f6efd8","name":"水中的白磷","labelY":1.5,"labelW":2.2},{"t":"beaker","x":0.9,"z":0.1,"r":0.6,"h":1.0,"liq":"#e8d9c0","lh":0.7,"name":"热水","labelY":1.5,"labelW":1.63},{"t":"block","x":1.5,"z":0.62,"w":0.46,"h":0.26,"d":0.46,"color":"#d9c9a8","metal":0.05,"rough":0.9,"name":"湿沙","labelY":1.5,"labelW":1.63}],"fx":{"0":{"1":{"color":"#f7f2e6","op":0.95}},"3":{"3":{"color":"#f2c94c"},"4":{"bub":1},"1":{"color":"#f6d24a"}},"5":{"4":{"bub":0},"3":{"color":"#f6efd8"},"1":{"color":"#f2d24a"}}}},"metal":{"kit":[{"t":"tube","x":-1.5,"z":0.5,"r":0.22,"h":1.7,"liq":"#dfe9f2","lh":0.5,"name":"Mg","labelY":1.5,"labelW":1.63},{"t":"tube","x":-0.75,"z":0.5,"r":0.22,"h":1.7,"liq":"#dfe9f2","lh":0.5,"name":"Zn","labelY":2.4,"labelW":1.63},{"t":"tube","x":0,"z":0.5,"r":0.22,"h":1.7,"liq":"#dfe9f2","lh":0.5,"name":"Fe","labelY":1.5,"labelW":1.63},{"t":"tube","x":0.75,"z":0.5,"r":0.22,"h":1.7,"liq":"#dfe9f2","lh":0.5,"name":"Cu","labelY":2.4,"labelW":1.63},{"t":"tube","x":1.5,"z":-0.5,"r":0.22,"h":1.7,"liq":"#7fb2d8","lh":0.55,"name":"CuSO₄","labelY":1.5,"labelW":2.35},{"t":"block","x":1.5,"z":-0.5,"y":1.95,"w":0.09,"h":0.38,"d":0.09,"color":"#9aa3af","metal":0.8,"rough":0.3}],"fx":{"0":{"0":{"bub":1},"1":{"bub":1},"2":{"bub":1}},"3":{"5":{"vis":0},"4":{"color":"#4f9e73"}}}},"molecule":{"molecule":{"set":[{"k":"CH₄","note":"CH₄ · 正四面体 109.5°","atoms":[["C",0,0,0],["H",0.63,0.63,0.63],["H",-0.63,-0.63,0.63],["H",-0.63,0.63,-0.63],["H",0.63,-0.63,-0.63]],"bonds":[[0,1],[0,2],[0,3],[0,4]]},{"k":"NH₃","note":"NH₃ · 三角锥 107°","atoms":[["N",0,0.22,0],["H",0.94,-0.2,0],["H",-0.47,-0.2,0.81],["H",-0.47,-0.2,-0.81]],"bonds":[[0,1],[0,2],[0,3]]},{"k":"H₂O","note":"H₂O · 角形 104.5°","atoms":[["O",0,0.15,0],["H",0.76,-0.32,0],["H",-0.76,-0.32,0]],"bonds":[[0,1],[0,2]]},{"k":"BF₃","note":"BF₃ · 平面三角 120°","atoms":[["B",0,0,0],["F",1,0,0],["F",-0.5,0,0.87],["F",-0.5,0,-0.87]],"bonds":[[0,1],[0,2],[0,3]]},{"k":"CO₂","note":"CO₂ · 直线 180°","atoms":[["C",0,0,0],["O",1,0,0],["O",-1,0,0]],"bonds":[[0,1,2],[0,2,2]]}]},"fx":{"1":{"mol":0},"2":{"mol":1},"3":{"mol":2},"4":{"mol":3},"5":{"mol":4},"6":{"mol":0}}}};
+var LAB_G3D2 = {"lever":{"lever":{"arms":[[0,0],[2,2],[2,4],[4,2],[1,3],[2,4]]}},"iron":{"kit":[{"t":"tube","x":-1.55,"z":0.55,"r":0.22,"h":1.9,"liq":"#bfe3c6","lh":0.45,"name":"FeCl₂","labelY":1.5,"labelW":2.35},{"t":"tube","x":-0.75,"z":0.55,"r":0.22,"h":1.9,"liq":"#e0b05a","lh":0.45,"name":"FeCl₃","labelY":3.2,"labelW":2.35},{"t":"tube","x":0.05,"z":0.55,"r":0.22,"h":1.9,"liq":"#dfe9f2","lh":0.5,"name":"铁+盐酸","labelY":1.5,"labelW":2.11},{"t":"bottle","x":0.95,"z":-0.5,"r":0.42,"h":1.25,"liq":"#eef4f8","lh":0.5,"name":"KSCN","labelY":2.4,"labelW":2.11},{"t":"bottle","x":1.6,"z":-0.5,"r":0.42,"h":1.25,"liq":"#d7e8b8","lh":0.5,"name":"氯水","labelY":3.2,"labelW":1.63},{"t":"bottle","x":1.6,"z":0.62,"r":0.42,"h":1.25,"liq":"#e6f0f6","lh":0.5,"name":"NaOH","labelY":1.5,"labelW":2.11}],"fx":{"1":{"0":{"op":0.5}},"2":{"0":{"color":"#8f1d2c","op":0.9}},"3":{"0":{"color":"#d9e3c9","op":0.85}},"4":{"1":{"color":"#8a4a24","op":0.95}},"5":{"2":{"color":"#bcd8b6","bub":1}},"6":{"2":{"bub":0}}}},"sodium":{"kit":[{"t":"beaker","x":-1.15,"z":0,"r":0.62,"h":1.12,"liq":"#cfe9f7","lh":0.7,"name":"水 · 250 mL","labelY":2.4,"labelW":2.7},{"t":"block","x":-1.15,"z":0,"y":1.45,"w":0.18,"h":0.18,"d":0.18,"color":"#c6ccd4","name":"钠块","labelY":1.5,"labelW":1.63},{"t":"tube","x":0.15,"z":0.5,"r":0.22,"h":1.4,"liq":"#cfe9f7","lh":0.45,"name":"小试管 · H₂","labelY":1.5,"labelW":2.7},{"t":"bottle","x":1.15,"z":-0.55,"r":0.4,"h":1.15,"liq":"#f6dfe6","lh":0.5,"name":"酚酞","labelY":2.4,"labelW":1.63},{"t":"block","x":1.35,"z":0.62,"w":0.5,"h":0.26,"d":0.5,"color":"#d9c9a8","metal":0.05,"rough":0.9,"name":"湿沙","labelY":1.5,"labelW":1.63}],"fx":{"2":{"1":{"vis":0},"0":{"bub":1,"color":"#d8ecf8"}},"3":{"0":{"color":"#e05a86"}},"4":{"0":{"bub":0}},"5":{"0":{"color":"#f2c94c"}}}},"flame":{"kit":[{"t":"burner","x":-0.55,"z":0.35,"fcolor":"#9fd4ff"},{"t":"rod","x":-1.5,"z":0.35,"h":1.5,"tilt":0.07,"name":"铂丝","labelY":3.2,"labelW":1.63},{"t":"bottle","x":-1.5,"z":-0.55,"r":0.4,"h":1.15,"liq":"#e9f2f8","lh":0.5,"name":"稀盐酸","labelY":1.5,"labelW":1.87},{"t":"block","x":0.7,"z":-0.55,"w":0.38,"h":0.24,"d":0.38,"color":"#f6f8fb","metal":0.05,"rough":0.7,"name":"NaCl","labelY":1.5,"labelW":2.11},{"t":"block","x":1.5,"z":-0.55,"w":0.38,"h":0.24,"d":0.38,"color":"#dbe6f2","metal":0.05,"rough":0.7,"name":"KCl","labelY":2.4,"labelW":1.87},{"t":"pane","x":0.7,"z":0.62,"w":0.6,"h":0.6,"color":"#2f6bd8","op":0.55,"name":"钴玻璃","labelY":1.5,"labelW":1.87}],"fx":{"2":{"0":{"flame":"#a8d8ff"}},"3":{"0":{"flame":"#ffcf3a"}},"4":{"0":{"flame":"#b06bff"}},"5":{"0":{"flame":"#f2913a"}},"6":{"0":{"flame":"#a8d8ff"}}}},"candle":{"kit":[{"t":"candle","x":-1.1,"z":0.35,"r":0.3,"h":1.15,"name":"蜡烛","labelY":2.4,"labelW":1.63},{"t":"bottle","x":0.35,"z":-0.55,"r":0.4,"h":1.15,"liq":"#eef5ee","lh":0.5,"name":"石灰水","labelY":2.4,"labelW":1.87},{"t":"block","x":0.35,"z":0.6,"w":0.42,"h":0.16,"d":0.32,"color":"#f2ece0","metal":0.02,"rough":0.85,"name":"白瓷板","labelY":1.5,"labelW":1.87},{"t":"block","x":1.35,"z":0.6,"w":0.24,"h":0.07,"d":0.24,"color":"#f7f3e8","metal":0.02,"rough":0.8,"name":"蜡块","labelY":1.5,"labelW":1.63},{"t":"beaker","x":-1.1,"z":0.35,"y":1.7,"r":0.48,"h":0.8,"liq":"#eaf3f8","lh":0.04}],"fx":{"0":{"4":{"vis":0}},"1":{"0":{"flame":"#ffcf66"}},"2":{"4":{"vis":1,"color":"#e7f3fb","lh":0.06}},"3":{"4":{"vis":0},"1":{"color":"#cfd9d3","op":0.92}},"4":{"0":{"vis":0}},"5":{"0":{"vis":1,"flame":"#ffd27a"}}}},"o2prop":{"kit":[{"t":"bottle","x":-1.35,"z":0.5,"r":0.42,"h":1.3,"liq":"#d9ecfb","lh":0.28,"name":"O₂ 瓶","labelY":1.5,"labelW":2.11},{"t":"dish","x":-1.35,"z":-0.55,"y":1.72,"r":0.22,"name":"铁丝","labelY":1.5,"labelW":1.63},{"t":"dish","x":-0.45,"z":-0.55,"y":1.72,"r":0.22,"liq":"#f2c94c","name":"硫粉","labelY":2.4,"labelW":1.63},{"t":"block","x":0.45,"z":-0.55,"y":1.72,"w":0.28,"h":0.18,"d":0.28,"color":"#3a3a3a","metal":0.1,"rough":0.9,"name":"木炭","labelY":1.5,"labelW":1.63},{"t":"bottle","x":1.4,"z":0.5,"r":0.4,"h":1.15,"liq":"#eef5ee","lh":0.5,"name":"石灰水","labelY":1.5,"labelW":1.87}],"fx":{"0":{"0":{"color":"#f6efe2","op":0.9}},"1":{"0":{"color":"#aec8ff","op":0.9}},"2":{"0":{"color":"#e6eef2","op":0.95}},"4":{"4":{"color":"#f4f8f5","op":0.95}}}},"diffusion":{"kit":[{"t":"beaker","x":-1.0,"z":0.35,"r":0.58,"h":1.0,"liq":"#cfe9f7","lh":0.72,"name":"冷水","labelY":2.4,"labelW":1.63},{"t":"beaker","x":0.15,"z":0.35,"r":0.58,"h":1.0,"liq":"#cfe9f7","lh":0.72,"name":"热水","labelY":1.5,"labelW":1.63},{"t":"block","x":1.3,"z":-0.5,"w":0.32,"h":0.14,"d":0.32,"color":"#c0392b","metal":0.02,"rough":0.7,"name":"品红","labelY":1.5,"labelW":1.63}],"fx":{"0":{"0":{"color":"#e6a9bd","op":0.8},"1":{"color":"#d07f9c","op":0.8}},"1":{"0":{"color":"#cf7f96"},"1":{"color":"#a83f63"}},"2":{"1":{"color":"#8e2f4f"}}}},"mass":{"kit":[{"t":"flask","x":-1.25,"z":0,"r":0.6,"h":1.5,"liq":"#7fb2d8","lh":0.4,"name":"锥形瓶 · CuSO₄","labelY":2.4,"labelW":2.7},{"t":"block","x":-1.25,"z":0,"y":1.65,"w":0.1,"h":0.42,"d":0.1,"color":"#9aa3af","metal":0.8,"rough":0.3,"name":"铁钉","labelY":1.5,"labelW":1.63},{"t":"stopper","x":-1.25,"z":0,"y":2.1},{"t":"block","x":0.8,"z":0,"w":1.25,"h":0.52,"d":0.85,"color":"#5b6470","metal":0.4,"rough":0.5,"name":"托盘天平","labelY":1.5,"labelW":2.11},{"t":"block","x":1.85,"z":0.62,"w":0.3,"h":0.24,"d":0.3,"color":"#c9ced6","metal":0.75,"rough":0.35,"name":"砝码","labelY":1.5,"labelW":1.63}],"fx":{"1":{"1":{"vis":0},"0":{"color":"#4f9e73"}},"3":{"2":{"vis":0}}}},"burn":{"kit":[{"t":"block","x":-1.15,"z":0,"y":1.24,"w":1.9,"h":0.05,"d":0.7,"color":"#c98f4a","metal":0.6,"rough":0.4,"name":"薄铜片","labelY":3.2,"labelW":1.87},{"t":"dish","x":-1.7,"z":0,"y":1.32,"r":0.24,"liq":"#f2d24a","name":"白磷","labelY":1.5,"labelW":1.63},{"t":"dish","x":-0.5,"z":0,"y":1.32,"r":0.24,"liq":"#b03a2e","name":"红磷","labelY":2.4,"labelW":1.63},{"t":"block","x":0.9,"z":0.1,"y":0.95,"w":0.16,"h":0.16,"d":0.16,"color":"#f6efd8","name":"水中的白磷","labelY":1.5,"labelW":2.2},{"t":"beaker","x":0.9,"z":0.1,"r":0.6,"h":1.0,"liq":"#e8d9c0","lh":0.7,"name":"热水","labelY":1.5,"labelW":1.63},{"t":"block","x":1.5,"z":0.62,"w":0.46,"h":0.26,"d":0.46,"color":"#d9c9a8","metal":0.05,"rough":0.9,"name":"湿沙","labelY":1.5,"labelW":1.63}],"fx":{"0":{"1":{"color":"#f7f2e6","op":0.95}},"3":{"3":{"color":"#f2c94c"},"4":{"bub":1},"1":{"color":"#f6d24a"}},"5":{"4":{"bub":0},"3":{"color":"#f6efd8"},"1":{"color":"#f2d24a"}}}},"metal":{"kit":[{"t":"tube","x":-1.5,"z":0.5,"r":0.22,"h":1.7,"liq":"#dfe9f2","lh":0.5,"name":"Mg","labelY":1.5,"labelW":1.63},{"t":"tube","x":-0.75,"z":0.5,"r":0.22,"h":1.7,"liq":"#dfe9f2","lh":0.5,"name":"Zn","labelY":2.4,"labelW":1.63},{"t":"tube","x":0,"z":0.5,"r":0.22,"h":1.7,"liq":"#dfe9f2","lh":0.5,"name":"Fe","labelY":1.5,"labelW":1.63},{"t":"tube","x":0.75,"z":0.5,"r":0.22,"h":1.7,"liq":"#dfe9f2","lh":0.5,"name":"Cu","labelY":2.4,"labelW":1.63},{"t":"tube","x":1.5,"z":-0.5,"r":0.22,"h":1.7,"liq":"#7fb2d8","lh":0.55,"name":"CuSO₄","labelY":1.5,"labelW":2.35},{"t":"block","x":1.5,"z":-0.5,"y":1.95,"w":0.09,"h":0.38,"d":0.09,"color":"#9aa3af","metal":0.8,"rough":0.3}],"fx":{"0":{"0":{"bub":1},"1":{"bub":1},"2":{"bub":1}},"3":{"5":{"vis":0},"4":{"color":"#4f9e73"}}}},"molecule":{"molecule":{"set":[{"k":"CH₄","note":"CH₄ · 正四面体 109.5°","atoms":[["C",0,0,0],["H",0.63,0.63,0.63],["H",-0.63,-0.63,0.63],["H",-0.63,0.63,-0.63],["H",0.63,-0.63,-0.63]],"bonds":[[0,1],[0,2],[0,3],[0,4]]},{"k":"NH₃","note":"NH₃ · 三角锥 107°","atoms":[["N",0,0.22,0],["H",0.94,-0.2,0],["H",-0.47,-0.2,0.81],["H",-0.47,-0.2,-0.81]],"bonds":[[0,1],[0,2],[0,3]]},{"k":"H₂O","note":"H₂O · 角形 104.5°","atoms":[["O",0,0.15,0],["H",0.76,-0.32,0],["H",-0.76,-0.32,0]],"bonds":[[0,1],[0,2]]},{"k":"BF₃","note":"BF₃ · 平面三角 120°","atoms":[["B",0,0,0],["F",1,0,0],["F",-0.5,0,0.87],["F",-0.5,0,-0.87]],"bonds":[[0,1],[0,2],[0,3]]},{"k":"CO₂","note":"CO₂ · 直线 180°","atoms":[["C",0,0,0],["O",1,0,0],["O",-1,0,0]],"bonds":[[0,1,2],[0,2,2]]}]},"fx":{"1":{"mol":0},"2":{"mol":1},"3":{"mol":2},"4":{"mol":3},"5":{"mol":4},"6":{"mol":0}}}};
 LAB_COURSES.forEach(function(c){ if(c && !c.g3d && LAB_G3D2[c.id]) c.g3d = LAB_G3D2[c.id]; });;
 
 /* ================= 实验台 v2：新增化学课 + 课程元数据 ================= */
@@ -9095,15 +9095,16 @@ function l3init(){
       var plane = new THREE.Mesh(new THREE.PlaneGeometry(z.w, z.d),
         new THREE.MeshBasicMaterial({ color: z.c, transparent: true, opacity: .17, depthWrite: false }));
       plane.rotation.x = -Math.PI / 2; plane.position.set(z.x, .446, z.z);
-      plane.name = "bench"; plane.renderOrder = 1; L3.scene.add(plane);
+      plane.name = "l3zone"; plane.renderOrder = 1; L3.scene.add(plane);
       var gm = new THREE.LineBasicMaterial({ color: z.c, transparent: true, opacity: .85 });
       var hw = z.w / 2, hd = z.d / 2;
       var pts = [new THREE.Vector3(-hw, 0, -hd), new THREE.Vector3(hw, 0, -hd), new THREE.Vector3(hw, 0, hd),
                  new THREE.Vector3(-hw, 0, hd), new THREE.Vector3(-hw, 0, -hd)];
       var ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gm);
-      ln.position.set(z.x, .449, z.z); ln.name = "bench"; L3.scene.add(ln);
+      ln.position.set(z.x, .449, z.z); ln.name = "l3zone"; L3.scene.add(ln);
       if(typeof l3label === "function"){
-        l3label(z.n, z.x - hw + .75, .52, z.z + hd - .55, 1.9, "#" + z.c.toString(16).padStart(6, "0"));
+        var zsp = l3label(z.n, z.x - hw + .75, .52, z.z + hd - .55, 1.9, "#" + z.c.toString(16).padStart(6, "0"));
+        if(zsp) zsp.name = "l3zone";
       }
     });
   })();
@@ -9180,6 +9181,9 @@ function l3label(txt, x, y, z, w, acc){
 
 function l3clear(){
   if(L3.kit){ L3.scene.remove(L3.kit); if(L3.kit.traverse) L3.kit.traverse(function(o){ if(o.geometry) o.geometry.dispose(); }); }
+  if(L3.lever && L3.lever.g){ try{ L3.scene.remove(L3.lever.g); }catch(e){} }
+  if(L3.leverYawSaved){ LAB.cam.yaw = L3.leverPrevYaw; L3.leverYawSaved = false; } if(LAB.cam) LAB.cam.minD = 0;
+  L3.lever = null; L3.noZones = false;
   L3.kit = new THREE.Group(); L3.scene.add(L3.kit); L3.slots = []; L3.labels = [];
 }
 function l3mat(hex, op, rough){
@@ -9388,7 +9392,11 @@ function l3microUpdate(){
 }
 function l3hideBench(hide){
   if(!L3.scene) return;
-  L3.scene.children.forEach(function(o){ if(o.name === "bench") o.visible = !hide; });
+  var zo = !!L3.zonesOn && !hide;
+  L3.scene.children.forEach(function(o){
+    if(o.name === "bench") o.visible = !hide;
+    else if(o.name === "l3zone") o.visible = zo;
+  });
 }
 function l3axes(){
   var g = new THREE.Group();
@@ -9689,6 +9697,7 @@ L3EXTRA.watertrough = function(it){
 function l3build(c){
   l3clear();
   var g = c.g3d;
+  L3.zonesOn = (c.sub === "化学");
   var cv3 = $("lab3d");
   if(!g){ if(cv3) cv3.style.display = "none"; l3clear(); return; }
   if(cv3) cv3.style.display = "block";
@@ -9697,6 +9706,9 @@ function l3build(c){
   if(g.curve){ l3hideBench(true); L3.fit = { w: 5.6, h: 5.0 }; l3axes(); l3curveBuild(c); return; }
   if(g.micro){ l3hideBench(true); L3.fit = { w: 3.8, h: 4.8 }; l3micro(c); return; }
   if(g.molecule){ l3hideBench(true); L3.fit = (LAB.W && LAB.W < 620) ? { w: 3.0, h: 2.4 } : { w: 3.2, h: 2.6 }; l3molBuild(c); return; }
+  if(g.lever){ l3hideBench(false); L3.noZones = true; if(L3Z.box) L3Z.box.style.display = "none"; L3.fit = (LAB.W && LAB.W < 620) ? { w: 2.4, h: 1.4 } : { w: 2.7, h: 1.6 };
+    if(!L3.leverYawSaved){ L3.leverPrevYaw = LAB.cam.yaw; L3.leverYawSaved = true; LAB.cam.yaw = .10; } LAB.cam.minD = 4.4;
+    l3leverBuild(c); return; }
   if(!g.kit){ l3hideBench(true); return; }
   l3hideBench(false);
   // —— 台面重排：尺寸与坐标同步缩放，并按台面边界收敛 ——
@@ -10069,7 +10081,8 @@ function l3dist(){
   var dW = halfW / (Math.tan(vf / 2) * Math.max(.35, asp));
   var dH = halfH / Math.tan(vf / 2);
   var d = Math.max(dW, dH) * 1.04 / Math.max(.55, Math.min(1.6, zk));
-  return Math.max(5.6, Math.min(34, d));
+  var near = (LAB.cam && LAB.cam.minD) ? LAB.cam.minD : 5.6;
+  return Math.max(near, Math.min(34, d));
 }
 
 function l3ctlEnsure(){
@@ -10441,7 +10454,7 @@ function l3zonesSync(){
     q.it.el.style.left = Math.round(q.x) + "px";
     q.it.el.style.top = Math.round(q.y) + "px";
   });
-  L3Z.box.style.display = (L3.raf && $("lab3d") && $("lab3d").style.display !== "none") ? "" : "none";
+  L3Z.box.style.display = (L3.raf && L3.zonesOn && !L3.noZones && $("lab3d") && $("lab3d").style.display !== "none") ? "" : "none";
   if(L3Z.box.style.display !== "none") L3Z.box.style.display = "";
   try{ l3zoneAvoid(w, h); }catch(e){}
 }
@@ -10491,6 +10504,7 @@ function l3frame(now){
   if(c.g3d && c.g3d.lattice) l3latUpdate(c);
   if(c.g3d && c.g3d.micro) l3microUpdate();
   if(c.g3d && c.g3d.molecule) l3molUpdate();
+  if(c.g3d && c.g3d.lever) l3leverUpdate();
   var st = LAB.step;
   if(c.g3d !== true){
     if(!L3.builtFor || L3.builtFor !== c.id){ l3build(c); L3.builtFor = c.id; if(L3.dens) L3.dens.forEach(function(o){ o.visible = false; }); }
@@ -12634,6 +12648,92 @@ document.addEventListener("input", function(e){
     lvSpecSave(c2, { obs: d2.obs });
   }
 }, true);
+
+/* ===== 杠杆 3D：底座 + 立柱 + 三棱支点 + 可转横梁 + 两串钩码（力矩平衡实时演算） ===== */
+function l3leverBuild(c){
+  var steel = new THREE.MeshStandardMaterial({ color: 0xa9b5c4, roughness: .30, metalness: .82, envMapIntensity: .9 });
+  var dark  = new THREE.MeshStandardMaterial({ color: 0x4e5a6a, roughness: .58, metalness: .30 });
+  var brass = new THREE.MeshStandardMaterial({ color: 0xe0ae44, roughness: .26, metalness: .88, envMapIntensity: 1.1 });
+  var woodm = new THREE.MeshStandardMaterial({ color: 0xf7efd9, roughness: .42, metalness: .06 });
+  var G = new THREE.Group(); G.name = "lever";
+  var plate = new THREE.Mesh(new THREE.BoxGeometry(2.5, .10, 1.05), dark);
+  plate.position.y = .54; plate.castShadow = true; plate.receiveShadow = true; G.add(plate);
+  [[-1.0, -.38], [1.0, -.38], [-1.0, .38], [1.0, .38]].forEach(function(pt){
+    var ft = new THREE.Mesh(new THREE.CylinderGeometry(.075, .09, .10, 14), steel);
+    ft.position.set(pt[0], .49, pt[1]); G.add(ft);
+  });
+  var post = new THREE.Mesh(new THREE.CylinderGeometry(.062, .085, .92, 18), steel);
+  post.position.y = .87; post.castShadow = true; G.add(post);
+  var collar = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .06, 18), brass);
+  collar.position.y = 1.15; G.add(collar);
+  var ful = new THREE.Mesh(new THREE.ConeGeometry(.20, .26, 4), brass);
+  ful.position.y = 1.30; ful.rotation.y = Math.PI / 4; ful.castShadow = true; G.add(ful);
+  var beam = new THREE.Group(); beam.position.set(0, 1.44, 0); G.add(beam);
+  var bar = new THREE.Mesh(new THREE.BoxGeometry(3.44, .09, .30), woodm);
+  bar.castShadow = true; beam.add(bar);
+  for(var i = -4; i <= 4; i++){
+    if(!i) continue;
+    var tk = new THREE.Mesh(new THREE.BoxGeometry(.016, .016, .12), new THREE.MeshStandardMaterial({ color: 0x3c4654 }));
+    tk.position.set(i * .42, .052, 0); beam.add(tk);
+  }
+  var zero = new THREE.Mesh(new THREE.BoxGeometry(.022, .022, .20), new THREE.MeshStandardMaterial({ color: 0xb8452f }));
+  zero.position.set(0, .055, 0); beam.add(zero);
+  var pin = new THREE.Mesh(new THREE.CylinderGeometry(.036, .036, .34, 14), brass);
+  pin.rotation.x = Math.PI / 2; beam.add(pin);
+  var hooks = {};
+  ["L", "R"].forEach(function(sd){ var grp = new THREE.Group(); beam.add(grp); hooks[sd] = { g: grp, n: -1 }; });
+  var arms = (c.g3d && c.g3d.lever && c.g3d.lever.arms) || [];
+  L3.lever = { g: G, beam: beam, hooks: hooks, arms: arms };
+  L3.scene.add(G);
+  L3.lever.labF = l3label("支点", 0, .70, .40, 1.1, "rgba(255,205,120,.85)");
+  L3.lever.labL = l3label("左钩码", -.84, 2.06, 0, 1.0, "rgba(140,210,255,.85)");
+  L3.lever.labR = l3label("右钩码", .84, 2.06, 0, 1.0, "rgba(140,210,255,.85)");
+  l3leverUpdate();
+}
+function l3leverHooks(holder, n){
+  if(holder.n === n) return;
+  holder.n = n;
+  var g = holder.g;
+  while(g.children.length){ var ch = g.children.pop(); if(ch.geometry) ch.geometry.dispose(); }
+  var mat = new THREE.MeshStandardMaterial({ color: 0x98a4b2, roughness: .34, metalness: .82, envMapIntensity: .8 });
+  for(var i = 0; i < n; i++){
+    var d = new THREE.Mesh(new THREE.CylinderGeometry(.105, .105, .075, 18), mat);
+    d.position.y = -.10 - .11 * i; d.castShadow = true; g.add(d);
+  }
+  if(n){
+    var hook = new THREE.Mesh(new THREE.TorusGeometry(.045, .011, 8, 16), mat);
+    hook.position.y = -.075; hook.rotation.y = Math.PI / 2; g.add(hook);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(.045, .011, 8, 16), mat);
+    ring.position.y = -.10 - .11 * n; g.add(ring);
+  }
+}
+function l3leverUpdate(){
+  var L = L3.lever; if(!L || !L.beam) return;
+  var arms = L.arms[LAB.step] || L.arms[L.arms.length - 1] || [0, 0];
+  var nl = (LAB.p && LAB.p.l != null) ? LAB.p.l : 2;
+  var nr = (LAB.p && LAB.p.r != null) ? LAB.p.r : 2;
+  var tq = (arms[0] && arms[1]) ? (nl * arms[0] - nr * arms[1]) : 0;
+  var ang = Math.max(-.32, Math.min(.32, tq * .055));
+  L.beam.rotation.z = ang;
+  var lx = -arms[0] * .42, rx = arms[1] * .42;
+  [["L", lx, arms[0], nl], ["R", rx, arms[1], nr]].forEach(function(t){
+    var h = L.hooks[t[0]], on = t[2] > 0;
+    h.g.visible = on;
+    if(!on){ h.n = -1; return; }
+    h.g.position.set(t[1], 0, 0);
+    h.g.rotation.z = -ang;
+    l3leverHooks(h, t[3]);
+  });
+  function put(sp, x, y, z, show){
+    if(!sp) return;
+    sp.visible = !!show;
+    sp.position.set(x, y, z);
+    sp.userData.base = sp.position.clone();
+  }
+  put(L.labF, 0, .70, .40, true);
+  put(L.labL, lx, 1.44 + lx * Math.sin(ang) + .62, 0, arms[0] > 0);
+  put(L.labR, rx, 1.44 + rx * Math.sin(ang) + .62, 0, arms[1] > 0);
+}
 
 })();
 </script>
