@@ -1448,6 +1448,9 @@ dialog:not(.lab-dlg):not(.bkr){max-height:calc(100vh - 24px);max-height:calc(100
 @media (pointer:coarse){
   .dlg-close{width:44px;height:44px}
 }
+
+/* ===== v17：3D 画布让出底部信息坞，装置下缘不再被现象卡/器材盘盖住 ===== */
+#lab3d{top:0!important;left:0!important;right:0!important;bottom:auto!important;height:calc(100% - var(--dockH))!important}
 </style>
 </head>
 <body>
