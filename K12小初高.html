@@ -9196,6 +9196,7 @@ function l3clear(){
   l3camRestore();
   L3.lever = null; L3.noZones = false;
   L3.kit = new THREE.Group(); L3.scene.add(L3.kit); L3.slots = []; L3.labels = [];
+  L3.autoR = 0; L3.fitPts = null;
 }
 function l3mat(hex, op, rough){
   if(op < 1 && l3glassOK()){
@@ -10041,6 +10042,7 @@ function l3build(c){
       L3.slots[idx].label = lsp;
     }
   });
+  l3fitAuto();   // 器材摆完后按真实包围盒重解机位：件数多也不至于退到远处
 }
 function l3molBuild(c){
   var spec = (c.g3d && c.g3d.molecule) || { set: [] };
@@ -10104,11 +10106,19 @@ function l3dist(){
   var cam = L3.cam, asp = cam ? cam.aspect : 1.6;
   var vf = (cam ? cam.fov : 40) * Math.PI / 180;
   var zk = (LAB.cam.zoom || 1.12) / 1.12;
+  var near = (LAB.cam && LAB.cam.minD) ? LAB.cam.minD : 5.6;
+  // 场景取景：按真实包围盒解出的最小机位优先（不再受画布缩放/宽高比的二次牵制）
+  if(L3.autoR){
+    // 以「按画布宽度自动给的缩放」为基线：基线不再把机位推远，手指/按钮放大缩小仍按相对倍数生效
+    var cvw = (L3.cv && (L3.cv.clientWidth || L3.cv.offsetWidth)) || 760;
+    var za = Math.max(.42, Math.min(1.5, cvw / 760));
+    var zr = Math.max(.55, Math.min(1.6, (LAB.cam.zoom || za) / za));
+    return Math.max(2.4, Math.min(34, L3.autoR / zr));
+  }
   var halfW = (L3.fit && L3.fit.w) || 7.5, halfH = (L3.fit && L3.fit.h) || 4.9;   // 按课程取景
   var dW = halfW / (Math.tan(vf / 2) * Math.max(.35, asp));
   var dH = halfH / Math.tan(vf / 2);
   var d = Math.max(dW, dH) * 1.04 / Math.max(.55, Math.min(1.6, zk));
-  var near = (LAB.cam && LAB.cam.minD) ? LAB.cam.minD : 5.6;
   return Math.max(near, Math.min(34, d));
 }
 
@@ -10128,7 +10138,12 @@ function l3ctlEnsure(){
       if(a === "r") LAB.cam.yaw = (LAB.cam.yaw || .5) + .28;
       if(a === "o") LAB.cam.zoom = Math.min(1.9, (LAB.cam.zoom || 1.12) * 1.18);
       if(a === "i") LAB.cam.zoom = Math.max(.6, (LAB.cam.zoom || 1.12) / 1.18);
-      if(a === "x"){ LAB.cam.yaw = .5; LAB.cam.zoom = 1.12; }
+      if(a === "x"){
+        LAB.cam.yaw = .5;
+        var cv0 = L3.cv, cw = (cv0 && (cv0.clientWidth || cv0.offsetWidth)) || 760;
+        LAB.cam.zoom = Math.max(.42, Math.min(1.5, cw / 760));   // 回到「按画布宽度」的默认缩放
+      }
+      if(a === "l" || a === "r" || a === "x"){ try{ if(L3.fitPts && L3.fitPts.length) l3fitAuto(true); }catch(e){} }
       l3frameOnce();
     };
   });
@@ -10336,6 +10351,12 @@ function l3labelSpread(){
   var cv = l3cv(); if(!cv) return;
   var w = cv.clientWidth || cv.offsetWidth || 1, h = cv.clientHeight || cv.offsetHeight || 1;
   var cam = L3.cam, up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+  // 器材多、标签挤时统一缩一档，12 件器材也不至于糊成一坨；少的时候保持原字号
+  var lk = Math.max(.74, Math.min(1, 1 - (arr.length - 6) * .045));
+  arr.forEach(function(sp){
+    if(!sp.userData.bx){ sp.userData.bx = sp.scale.x; sp.userData.by = sp.scale.y; }
+    sp.scale.x = sp.userData.bx * lk; sp.scale.y = sp.userData.by * lk;
+  });
   var list = arr.map(function(sp){
     var p = sp.userData.base.clone().project(cam);
     var sx = (p.x * .5 + .5) * w, sy = (-p.y * .5 + .5) * h;
@@ -10344,14 +10365,17 @@ function l3labelSpread(){
     return { sp: sp, sx: sx, sy: sy, hw: sp.scale.x * .5 * px + 2, hh: sp.scale.y * .5 * px + 1, px: px, dy: 0 };
   });
   list.sort(function(a, b){ return a.sy - b.sy; });
-  for(var i = 0; i < list.length; i++){
-    for(var j = 0; j < i; j++){
-      var a = list[j], b = list[i];
-      var ox = Math.min(a.sx + a.hw, b.sx + b.hw) - Math.max(a.sx - a.hw, b.sx - b.hw);
-      var ay0 = a.sy - a.hh + a.dy, ay1 = a.sy + a.hh + a.dy;
-      var by0 = b.sy - b.hh + b.dy, by1 = b.sy + b.hh + b.dy;
-      var oy = Math.min(ay1, by1) - Math.max(ay0, by0);
-      if(ox > 2 && oy > 0) b.dy += oy + 3;
+  // 推挤跑两遍：一遍只能保证相邻的让开，密集的课第二遍把残余重叠也推开
+  for(var pass = 0; pass < 2; pass++){
+    for(var i = 0; i < list.length; i++){
+      for(var j = 0; j < i; j++){
+        var a = list[j], b = list[i];
+        var ox = Math.min(a.sx + a.hw, b.sx + b.hw) - Math.max(a.sx - a.hw, b.sx - b.hw);
+        var ay0 = a.sy - a.hh + a.dy, ay1 = a.sy + a.hh + a.dy;
+        var by0 = b.sy - b.hh + b.dy, by1 = b.sy + b.hh + b.dy;
+        var oy = Math.min(ay1, by1) - Math.max(ay0, by0);
+        if(ox > 2 && oy > 0.5) b.dy += oy + 3;
+      }
     }
   }
   list.forEach(function(q){
@@ -10408,7 +10432,11 @@ function l3resize(){
   var cv = L3.cv; if(!cv || !L3.ren) return;
   var r = cv.getBoundingClientRect(); if(!r.width) return;
   L3.ren.setSize(r.width, r.height, false);
-  L3.cam.aspect = r.width / r.height; L3.cam.updateProjectionMatrix();
+  var asp = r.width / r.height;
+  var was = L3.cam.aspect || 1;
+  L3.cam.aspect = asp; L3.cam.updateProjectionMatrix();
+  // 画布宽高比一变，按包围盒解出的机位就偏了，就地重解一次
+  if(L3.fitPts && Math.abs(asp - was) > was * .04 && typeof l3fitAuto === "function"){ l3fitAuto(true); }
 }
 
 function l3p(k, d){
@@ -10474,6 +10502,14 @@ function l3zonesSync(){
   for(var i = 1; i < live.length; i++){
     if(live[i].y - live[i - 1].y < gap) live[i].y = live[i - 1].y + gap;
   }
+  // 外推后仍要落在画面里，也别压到右侧那列视角按钮
+  var padL = Math.min(46, Math.max(26, w * .07)), padR = Math.min(132, Math.max(52, w * .21)),
+      padT = 34, padB = 46;
+  pts.forEach(function(q){
+    if(!q.vis) return;
+    q.x = Math.max(padL, Math.min(w - padR, q.x));
+    q.y = Math.max(padT, Math.min(h - padB, q.y));
+  });
   pts.forEach(function(q){
     q.it.__vis = q.vis;
     q.it.el.style.opacity = q.vis ? 1 : 0;
@@ -13179,6 +13215,78 @@ function l3circuitUpdate(){
   });
   if(lit) C.phase = (C.phase + dt * .55) % 1;
 }
+
+/* ===== 取景自适应：按场景真实包围盒解最小机位（件数多也不退到远处） ===== */
+var _l3fitCam = null;
+function l3fitPtsAll(){
+  var pts = [];
+  try{
+    if(!L3.kit) return pts;
+    var box = new THREE.Box3().setFromObject(L3.kit);
+    if(box.isEmpty()) return pts;
+    var y0 = Math.min(.34, box.min.y), y1 = box.max.y;
+    [[box.min.x, y0, box.min.z], [box.max.x, y0, box.min.z], [box.min.x, y0, box.max.z], [box.max.x, y0, box.max.z],
+     [box.min.x, y1, box.min.z], [box.max.x, y1, box.min.z], [box.min.x, y1, box.max.z], [box.max.x, y1, box.max.z]
+    ].forEach(function(p){ pts.push(new THREE.Vector3(p[0], p[1], p[2])); });
+    // 三区标签是 DOM 叠加，取景太窄会把它们挤出画面，一起纳入
+    if(L3.zonesOn){
+      [[0, .54, 1.78], [-3.0, .54, -1.86], [3.06, .54, -1.86]].forEach(function(p){ pts.push(new THREE.Vector3(p[0], p[1], p[2])); });
+    }
+  }catch(e){}
+  return pts;
+}
+function l3fitSolve(pts, margin){
+  if(!pts || !pts.length || !L3.cam) return 0;
+  var yaw = (LAB.cam && LAB.cam.yaw) || .5;
+  var pit = (LAB.cam && LAB.cam.pitch == null) ? .2 : (LAB.cam.pitch || 0);
+  var fov = L3.cam.fov || 40, asp = L3.cam.aspect || 1.6;
+  if(!_l3fitCam) _l3fitCam = new THREE.PerspectiveCamera(fov, asp, .1, 300);
+  var t = _l3fitCam;
+  t.fov = fov; t.aspect = asp; t.near = .1; t.far = 300; t.updateProjectionMatrix();
+  var tgt = new THREE.Vector3(0, 1.35, 0), goal = 1 - (margin === undefined ? .10 : margin);
+  function over(R){
+    t.position.set(Math.sin(yaw) * R, (7.0 + pit * 6.4) * (R / 13.5), Math.cos(yaw) * R);
+    t.up.set(0, 1, 0); t.lookAt(tgt); t.updateMatrixWorld(true);
+    var mx = 0;
+    for(var i = 0; i < pts.length; i++){
+      var v = pts[i].clone().project(t);
+      if(v.z > 1 || v.z < -1) return 9;      // 贴到裁剪面，视为装不下
+      if(Math.abs(v.x) > mx) mx = Math.abs(v.x);
+      if(Math.abs(v.y) > mx) mx = Math.abs(v.y);
+    }
+    return mx;
+  }
+  if(over(34) > goal) return 0;             // 退到最远仍装不下，交回按课固定参数
+  var lo = 2.0, hi = 34;
+  for(var k = 0; k < 26; k++){ var mid = (lo + hi) / 2; if(over(mid) > goal) lo = mid; else hi = mid; }
+  return Math.round(hi * 100) / 100;
+}
+function l3fitAuto(remeasure){
+  if(!L3.kit || !L3.cam){ L3.autoR = 0; return 0; }
+  if(!remeasure || !L3.fitPts || !L3.fitPts.length) L3.fitPts = l3fitPtsAll();
+  // 化学台面有三区标签，屏幕外推还有一段余量，取景留宽一点，别把标签挤出画面
+  L3.autoR = l3fitSolve(L3.fitPts, L3.zonesOn ? .18 : .12);
+  return L3.autoR;
+}
+/* 取景自检探针：读当前机位与内容在画面里的占比（不参与渲染，供验收用） */
+window.__l3dbg = function(){
+  try{
+    if(!L3.cam) return { ok: false };
+    var out = { ok: true, autoR: L3.autoR || 0, fixR: 0, aspect: +(L3.cam.aspect || 0).toFixed(3),
+      cam: [+L3.cam.position.x.toFixed(2), +L3.cam.position.y.toFixed(2), +L3.cam.position.z.toFixed(2)],
+      dist: +L3.cam.position.length().toFixed(2), pts: (L3.fitPts || []).length, mx: 0, my: 0, off: 0 };
+    out.fixR = +l3dist().toFixed(2);
+    (L3.fitPts || []).forEach(function(p){
+      var v = p.clone().project(L3.cam);
+      if(Math.abs(v.x) > out.mx) out.mx = Math.abs(v.x);
+      if(Math.abs(v.y) > out.my) out.my = Math.abs(v.y);
+      if(Math.abs(v.x) > 1 || Math.abs(v.y) > 1) out.off++;
+    });
+    out.mx = +out.mx.toFixed(3); out.my = +out.my.toFixed(3);
+    out.area = +(out.mx * out.my * 4).toFixed(3);   // 内容外接框占画面面积比
+    return out;
+  }catch(e){ return { ok: false, err: String(e && e.message || e) }; }
+};
 
 })();
 </script>
