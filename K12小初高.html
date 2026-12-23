@@ -5460,7 +5460,7 @@ function shfData(){
     var bid = lp ? lp[0] : '';
     var page = lp ? lp[1] : 0;
     var key = bid || ('none-' + (c.sub || ''));
-    if(!map[key]){ map[key] = { bid:bid, title: bid ? shfBookTitle(bid, c) : ('未挂课本 · ' + (c.sub || '其他')), sub:c.sub, list:[] }; order.push(key); }
+    if(!map[key]){ map[key] = { bid:bid, title: bid ? shfBookTitle(bid, c) : (c.vol || ('通用活页 · ' + (c.sub || '其他'))), sub:c.sub, list:[] }; order.push(key); }
     map[key].list.push({ i:i, c:c, page:page, fig:shfFig(bid, page) });
   });
   var SUBO = { '化学':0, '物理':1, '生物':2, '科学':3, '数学':4 };
@@ -5505,7 +5505,7 @@ function shfDraw(){
       var color = (LC[(/化学/.test(b.sub)?'chemistry':/物理/.test(b.sub)?'physics':/生物/.test(b.sub)?'biology':/数学/.test(b.sub)?'math':'science')] || LC.science)[0];
       html += '<button class="shf-c" data-ci="' + x.i + '" style="border-left-color:' + color + '">'
         + '<span class="t">' + c.title + '</span>'
-        + '<span class="m">' + (c.locate || (b.title + ' · ' + (c.book||''))) + '</span>'
+        + '<span class="m">' + (c.locate || (x.bid ? (b.title + ' · ' + (c.book||'')) : (b.title + ' · 通用，按实验内容选用'))) + '</span>'
         + '<span class="r">'
         + (x.fig ? '<i class="fig">' + x.fig + '</i>' : '')
         + (x.page ? '<i>P' + x.page + '</i>' : '')
@@ -8552,9 +8552,44 @@ G.jar = LB.jar;
 
 
 /* ---------- 册次与课程筛选 ---------- */
-var LAB_BOOKS = ["全部", "九年级上册", "九年级下册", "高中必修", "小学科学"];
 var LAB_BOOK_OF = { iron: "高中必修", sodium: "高中必修", flame: "高中必修", titration: "高中必修", galvanic: "高中必修", molecule: "高中必修", change: "小学科学", water: "小学科学" };
+/* 先清掉历史遗留的空位：原数组某处多了一个逗号，length 比实际课多 1，会让「全部」计数与各册相加对不上 */
+for(var _lvHole = LAB_COURSES.length - 1; _lvHole >= 0; _lvHole--){ if(!LAB_COURSES[_lvHole]) LAB_COURSES.splice(_lvHole, 1); }
 LAB_COURSES.forEach(function(c){ if(!c.book) c.book = LAB_BOOK_OF[c.id] || "高中必修"; });
+/* 册次体系（第二十四轮）：每门课落一个真实出处 vol —— 有扫描册的取册名（如「化学 九年级上册」），
+   小学科学 5 门没有固定学期册次，统一标「通用（4–6 年级）」；筛选器与分组头都用 vol，不再拿 5 个粗档硬套。 */
+var LAB_VOL_CN = { "一": 1, "二": 2, "三": 3, "1": 1, "2": 2, "3": 3 };
+function labVolOf(c){
+  var lp = (typeof LAB_PAGE !== "undefined") && LAB_PAGE[c.id];
+  if(lp && typeof KG_BOOKS !== "undefined"){
+    var b = null; for(var i = 0; i < KG_BOOKS.length; i++) if(KG_BOOKS[i].id === lp[0]){ b = KG_BOOKS[i]; break; }
+    if(b && b.t) return b.t;
+  }
+  if(c.sub === "科学" || /小学科学/.test(String(c.book || ""))) return "科学 通用（4–6 年级）";
+  return (c.sub || "") + " " + (c.book || "");
+}
+function labVolRank(v){
+  var p = String(v || "").split(" ");
+  var nm = p[1] || "";
+  if(/通用/.test(v)) return 900;
+  var g = 500;                    // 册次序号：七上 0 / 七下 1 / 八上 2 / 八下 3 / 九上 4 / 九下 5 / 必修 6–8 / 选择性必修 9–11
+  var gr = /^([七八九])年级(上|下)?/.exec(nm);
+  if(gr){ g = ({ "七": 0, "八": 1, "九": 2 })[gr[1]] * 2 + (gr[2] === "下" ? 1 : 0); }
+  else {
+    var sx = /选择性必修第?([一二三1-3])/.exec(nm);
+    if(sx){ g = 8 + (LAB_VOL_CN[sx[1]] || 1); }
+    else { var xb = /必修第?([一二三1-3])/.exec(nm); if(xb) g = 5 + (LAB_VOL_CN[xb[1]] || 1); }
+  }
+  var s = ({ "化学": 0, "物理": 1, "生物": 2, "数学": 3, "科学": 4 })[p[0]];
+  if(s == null) s = 9;
+  return g * 10 + s;
+}
+LAB_COURSES.forEach(function(c){ c.vol = labVolOf(c); });
+var LAB_BOOKS = ["全部"];
+LAB_COURSES.map(function(c){ return c.vol; }).filter(function(v, i, a){ return v && a.indexOf(v) === i; })
+  .sort(function(a, b){ return labVolRank(a) - labVolRank(b); })
+  .forEach(function(v){ LAB_BOOKS.push(v); });
+function labVolN(v){ return v === "全部" ? LAB_COURSES.length : LAB_COURSES.filter(function(c){ return c.vol === v; }).length; }
 LAB.book = "全部";
 
 /* ---------- 界面（五带一栏） ---------- */
@@ -8584,7 +8619,15 @@ function lvPaintHead(c){
   var placed = lvPlaced(c);
   $("lvFormula").textContent = c.formula || (c.steps[LAB.step] && c.steps[LAB.step].formula ? "" : "");
   $("lvFormula").style.display = (c.formula ? "" : "none");
-  $("labLocate").textContent = (c.sub || "化学") + " · " + (c.locate || "");
+  var pg = (typeof LAB_PAGE !== "undefined" && LAB_PAGE[c.id]) ? LAB_PAGE[c.id][1] : 0;
+  var srcTxt = (c.vol || (c.sub + " " + (c.book || ""))) + (pg ? " · P" + pg : "");
+  // 出处放最前，保证窄宽度下也先看得见；locate 里若已带册次就去重
+  var locTxt = String(c.locate || "");
+  var volPart = String(c.vol || "").split(" ")[1] || "";
+  if(volPart && locTxt.indexOf(volPart) === 0){ locTxt = locTxt.slice(volPart.length).replace(/^\s*·\s*/, ""); }
+  var fullTxt = srcTxt + (locTxt ? " · " + locTxt : "");
+  $("labLocate").textContent = fullTxt;
+  $("labLocate").title = "教材出处：" + srcTxt + (pg ? "" : "（未挂扫描页）") + "\n" + String(c.locate || "");
   $("lvStepNo").textContent = (LAB.step + 1) + " / " + c.steps.length;
   $("lvKitNum").textContent = "器材 " + placed + "/" + c.bench.length;
   $("lvPg").textContent = (LAB.step + 1) + " / " + c.steps.length;
@@ -8896,12 +8939,15 @@ function lvPlaced(c){
 function lvPaintCourseList(c){
   var sel = $("labBook");
   if(sel && !sel.options.length){
-    sel.innerHTML = LAB_BOOKS.map(function(b){ return '<option value="' + esc(b) + '">' + esc(b) + "</option>"; }).join("");
+    sel.innerHTML = LAB_BOOKS.map(function(b){
+      return '<option value="' + esc(b) + '">' + esc(b) + "（" + labVolN(b) + "）</option>";
+    }).join("");
     sel.value = LAB.book;
+    sel.title = "按教材册次筛选：共 " + (LAB_BOOKS.length - 1) + " 个册次 / 通用档";
     sel.onchange = function(){
       LAB.book = sel.value;
       var first = -1;
-      LAB_COURSES.forEach(function(x, i){ if(first < 0 && (LAB.book === "全部" || x.book === LAB.book)) first = i; });
+      LAB_COURSES.forEach(function(x, i){ if(first < 0 && (LAB.book === "全部" || x.vol === LAB.book)) first = i; });
       if(first >= 0) labSetCourse(first); else labPaint();
     };
   }
@@ -8926,16 +8972,16 @@ function lvPaintCourseList(c){
       labPaint();
     };
   });
-  var ORDER = { "九年级上册": 0, "九年级下册": 1, "高中必修": 2, "小学科学": 3 };
+  var ORDER = {}; LAB_BOOKS.forEach(function(b, bi){ ORDER[b] = bi; });
   var sorted = LAB_COURSES.map(function(x, i){ return { c: x, i: i }; }).sort(function(a, b){
-    var oa = ORDER[a.c.book], ob = ORDER[b.c.book];
-    return ((oa == null ? 9 : oa) - (ob == null ? 9 : ob)) || (a.i - b.i);
+    var oa = ORDER[a.c.vol], ob = ORDER[b.c.vol];
+    return ((oa == null ? 99 : oa) - (ob == null ? 99 : ob)) || (a.i - b.i);
   });
   var out = "", cur = "";
   sorted.forEach(function(o){
     if(LAB.sub !== "全部" && o.c.sub !== LAB.sub) return;
-    if(LAB.book !== "全部" && o.c.book !== LAB.book) return;
-    var gk = o.c.sub + " · " + o.c.book;
+    if(LAB.book !== "全部" && o.c.vol !== LAB.book) return;
+    var gk = o.c.vol || (o.c.sub + " · " + o.c.book);
     if(gk !== cur){
       if(cur) out += "</div>";
       cur = gk; out += '<div class="grp">' + esc(gk) + "</div>" + '<div class="row">';
@@ -12600,7 +12646,8 @@ function lvSpecReport(c){
   var L = [];
   L.push("# 《" + c.title + "》实验报告");
   L.push("");
-  L.push("- 册次：" + (c.book || "—") + "（" + (c.locate || "") + "）");
+  var _pg = (typeof LAB_PAGE !== "undefined" && LAB_PAGE[c.id]) ? LAB_PAGE[c.id][1] : 0;
+  L.push("- 册次：" + (c.vol || (c.sub + " " + (c.book || "—"))) + (_pg ? "（P" + _pg + "）" : "（未挂扫描页）") + "（" + (c.locate || "") + "）");
   L.push("- 学科：" + (c.sub || "—") + "　日期：" + new Date().toLocaleDateString("zh-CN"));
   L.push("- 完成进度：" + (LAB.step + 1) + " / " + c.steps.length + " 步");
   L.push("");
@@ -13288,6 +13335,13 @@ window.__l3dbg = function(){
   }catch(e){ return { ok: false, err: String(e && e.message || e) }; }
 };
 
+
+/* 册次自查探针（第二十四轮）：每一门课的「教材出处」与每档筛选的真实门数 */
+window.__lvdbg = function(){
+  return { n: LAB_COURSES.length,
+    vols: LAB_COURSES.map(function(c, i){ return [i, String(c.id || "(no-id)"), String(c.sub || ""), String(c.vol || "(none)"), String(c.title || "")]; }),
+    books: LAB_BOOKS.map(function(b){ return [b, labVolN(b)]; }) };
+};
 })();
 </script>
 <!-- ===== 弹层：教材书库（人教电子课本 · 按学段学科分册） ===== -->
