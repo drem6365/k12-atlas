@@ -9213,21 +9213,29 @@ function l3init(){
 }
 
 
-function l3label(txt, x, y, z, w, acc){
-  var cv = document.createElement("canvas"); cv.width = 320; cv.height = 84;
-  var g = cv.getContext("2d");
+function l3labelDraw(sp, txt){
+  var cv = sp.userData.cv, g = cv.getContext("2d"), acc = sp.userData.acc;
   g.font = "bold 40px system-ui,sans-serif";
   var tw0 = g.measureText(txt).width, fs = Math.max(19, Math.min(40, 40 * 292 / Math.max(1, tw0)));
+  g.clearRect(0, 0, 320, 84);
   g.fillStyle = "rgba(14,20,28,.82)"; g.beginPath();
   var r = 26; g.moveTo(r, 4); g.arcTo(316, 4, 316, 80, r); g.arcTo(316, 80, 4, 80, r); g.arcTo(4, 80, 4, 4, r); g.arcTo(4, 4, 316, 4, r); g.fill();
-  g.strokeStyle = acc || "rgba(120,190,255,.65)"; g.lineWidth = 4; g.stroke();
+  g.strokeStyle = acc; g.lineWidth = 4; g.stroke();
   g.fillStyle = "#dceaf7"; g.font = "bold " + fs.toFixed(1) + "px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(txt, 160, 44);
+  sp.material.map.needsUpdate = true;
+}
+function l3labelSetText(sp, txt){ if(!sp || !sp.userData || !sp.userData.cv) return; sp.userData.txt = txt; l3labelDraw(sp, txt); }
+function l3label(txt, x, y, z, w, acc){
+  var cv = document.createElement("canvas"); cv.width = 320; cv.height = 84;
   var tex = new THREE.CanvasTexture(cv);
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.userData = { cv: cv, acc: acc || "rgba(120,190,255,.65)", txt: txt };
+  sp.position.set(x, y, z);
+  l3labelDraw(sp, txt);
   sp.scale.set(w || 2.5, (w || 2.5) * 84 / 320, 1);
-  sp.position.set(x, y, z); (L3.kit || L3.scene).add(sp);
   sp.userData.base = sp.position.clone();
+  (L3.kit || L3.scene).add(sp);
   (L3.labels = L3.labels || []).push(sp);
   return sp;
 }
@@ -13166,6 +13174,8 @@ function l3changeUpdate(){
   // 纸：烧成灰
   C.paper.visible = !burned;
   C.ash.visible = burned;
+  // 冰块标签随步骤改名：融化后不再叫「冰块」，回到首步再改回
+  l3labelSetText(C && L3.chaLabI, iced ? "冰 → 水" : "冰块");
 }
 
 /* ===== 点亮小灯泡：电池 + 开关 + 灯泡 + 导线，通路 / 断路对照（真 3D） ===== */
@@ -13331,6 +13341,7 @@ window.__l3dbg = function(){
     });
     out.mx = +out.mx.toFixed(3); out.my = +out.my.toFixed(3);
     out.area = +(out.mx * out.my * 4).toFixed(3);   // 内容外接框占画面面积比
+    out.labels = (L3.labels || []).map(function(s){ return s.userData && s.userData.txt; });
     return out;
   }catch(e){ return { ok: false, err: String(e && e.message || e) }; }
 };
