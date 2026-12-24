@@ -9250,7 +9250,7 @@ function l3clear(){
   l3camRestore();
   L3.lever = null; L3.noZones = false;
   L3.kit = new THREE.Group(); L3.scene.add(L3.kit); L3.slots = []; L3.labels = [];
-  L3.autoR = 0; L3.fitPts = null;
+  L3.autoR = 0; L3.fitPts = null; L3.fitFor = null;
 }
 function l3mat(hex, op, rough){
   if(op < 1 && l3glassOK()){
@@ -9458,6 +9458,7 @@ function l3microUpdate(){
 }
 function l3hideBench(hide){
   if(!L3.scene) return;
+  L3.densZoneHid = false;
   var zo = !!L3.zonesOn && !hide;
   L3.scene.children.forEach(function(o){
     if(o.name === "bench") o.visible = !hide;
@@ -10197,7 +10198,7 @@ function l3ctlEnsure(){
         var cv0 = L3.cv, cw = (cv0 && (cv0.clientWidth || cv0.offsetWidth)) || 760;
         LAB.cam.zoom = Math.max(.42, Math.min(1.5, cw / 760));   // 回到「按画布宽度」的默认缩放
       }
-      if(a === "l" || a === "r" || a === "x"){ try{ if(L3.fitPts && L3.fitPts.length) l3fitAuto(true); }catch(e){} }
+      if(a === "l" || a === "r" || a === "x"){ try{ l3fitAny(true); }catch(e){} }
       l3frameOnce();
     };
   });
@@ -10490,7 +10491,7 @@ function l3resize(){
   var was = L3.cam.aspect || 1;
   L3.cam.aspect = asp; L3.cam.updateProjectionMatrix();
   // 画布宽高比一变，按包围盒解出的机位就偏了，就地重解一次
-  if(L3.fitPts && Math.abs(asp - was) > was * .04 && typeof l3fitAuto === "function"){ l3fitAuto(true); }
+  if(Math.abs(asp - was) > was * .04 && typeof l3fitAny === "function"){ l3fitAny(true); }
 }
 
 function l3p(k, d){
@@ -10638,8 +10639,15 @@ function l3frame(now){
     l3resize(); L3.ren.render(L3.scene, L3.cam); return;
   }
   var m = l3p("m", 27), v0 = l3p("v0", 20), v1 = v0 + 10;
-  if(L3.dens && !L3.densOn){ L3.dens.forEach(function(o){ o.visible = true; }); L3.densOn = true; }
+  if(L3.dens && !L3.densOn){ L3.dens.forEach(function(o){ o.visible = o.name !== "l3zone"; }); L3.densOn = true; }
   if(c.g3d === true) L3.densOn = false;
+  // 密度是物理课：化学台面的三区（反应区/支架区/试剂区）不该出现在这块台面上
+  if(!L3.densZoneHid){
+    L3.zonesOn = false;
+    L3.scene.children.forEach(function(o){ if(o.name === "l3zone") o.visible = false; });
+    if(L3Z.box) L3Z.box.style.display = "none";
+    L3.densZoneHid = true;
+  }
   var w = L3.objs;
 
   // 天平：砝码与石块
@@ -10664,11 +10672,18 @@ function l3frame(now){
     w.stone2 = w.stone;
   }
 
-  // 转台
+  // 转台：改为按装置真实包围盒自适应（与器材课同一套解算），不再写死 16.4 / 9.6 远机位
+  l3fitAny(false);
   var yaw = LAB.cam.yaw || .5;
-  var rad = 16.4, hgt = 9.6;
-  L3.cam.position.set(Math.sin(yaw) * rad, hgt, Math.cos(yaw) * rad);
-  L3.cam.lookAt(0, 1.5, 0);
+  var R = L3.autoR ? l3dist() : 16.4;
+  if(L3.autoR){
+    var pit = (LAB.cam.pitch == null ? .2 : LAB.cam.pitch);
+    L3.cam.position.set(Math.sin(yaw) * R, (7.0 + pit * 6.4) * (R / 13.5), Math.cos(yaw) * R);
+    L3.cam.lookAt(0, 1.35, 0);
+  } else {
+    L3.cam.position.set(Math.sin(yaw) * R, 9.6, Math.cos(yaw) * R);
+    L3.cam.lookAt(0, 1.5, 0);
+  }
   l3resize();
   L3.ren.render(L3.scene, L3.cam);
 }
@@ -13323,7 +13338,42 @@ function l3fitAuto(remeasure){
   if(!remeasure || !L3.fitPts || !L3.fitPts.length) L3.fitPts = l3fitPtsAll();
   // 化学台面有三区标签，屏幕外推还有一段余量，取景留宽一点，别把标签挤出画面
   L3.autoR = l3fitSolve(L3.fitPts, L3.zonesOn ? .18 : .12);
+  L3.fitFor = "kit";
   return L3.autoR;
+}
+/* 密度课是 init 期一次性搭好的长寿命装置（不走 l3build/kit），单独取一次包围盒喂给同一套解算 */
+function l3densFit(remeasure){
+  if(!L3.cam || !L3.dens || !L3.dens.length) return 0;
+  if(!remeasure && L3.fitFor === "density" && L3.fitPts && L3.fitPts.length) return L3.autoR;
+  var box = new THREE.Box3(), any = false, tmp = new THREE.Vector3();
+  L3.dens.forEach(function(o){
+    if(!o || o.name === "bench" || o.name === "l3zone") return;
+    if(o.isSprite){
+      // 标签按整块贴片算四角，避免最后一个字贴边被裁
+      var hw = Math.abs(o.scale.x) / 2, hh = Math.abs(o.scale.y) / 2;
+      [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]].forEach(function(q){
+        box.expandByPoint(new THREE.Vector3(o.position.x + q[0], o.position.y + q[1], o.position.z));
+      });
+      any = true; return;
+    }
+    var b = new THREE.Box3().setFromObject(o);
+    if(!b.isEmpty()){ box.union(b); any = true; }
+  });
+  L3.fitFor = "density";
+  if(!any || box.isEmpty()){ L3.autoR = 0; L3.fitPts = null; return 0; }
+  var y0 = Math.min(.34, box.min.y), y1 = box.max.y, pts = [];
+  [[box.min.x, y0, box.min.z], [box.max.x, y0, box.min.z], [box.min.x, y0, box.max.z], [box.max.x, y0, box.max.z],
+   [box.min.x, y1, box.min.z], [box.max.x, y1, box.min.z], [box.min.x, y1, box.max.z], [box.max.x, y1, box.max.z]
+  ].forEach(function(p){ pts.push(new THREE.Vector3(p[0], p[1], p[2])); });
+  L3.fitPts = pts;
+  L3.autoR = l3fitSolve(pts, .12);
+  return L3.autoR;
+}
+/* 按当前课程分派取景解算：密度走装置包围盒，其余走器材组包围盒 */
+function l3fitAny(remeasure){
+  var c = null; try{ c = labCourse(); }catch(e){}
+  if(c && c.g3d === true) return l3densFit(remeasure);
+  return l3fitAuto(remeasure);
 }
 /* 取景自检探针：读当前机位与内容在画面里的占比（不参与渲染，供验收用） */
 window.__l3dbg = function(){
