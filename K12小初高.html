@@ -10720,6 +10720,19 @@ function l3frame(now){
     L3.cam.lookAt(0, 1.35, 0);
     l3resize(); L3.ren.render(L3.scene, L3.cam); return;
   }
+  // 从别的 3D 课切进密度课：上一节的器材还挂在 L3.kit 里，先清掉
+  // （密度课的台面与标签在 l3init 里一次性建好，直接挂在 scene 上，不受这里影响）
+  if(L3.builtFor !== c.id){
+    if(L3.kit){
+      for(var qi = L3.kit.children.length - 1; qi >= 0; qi--){
+        var qc = L3.kit.children[qi];
+        L3.kit.remove(qc);
+        if(qc.traverse) qc.traverse(function(o){ if(o.geometry) o.geometry.dispose(); });
+      }
+    }
+    L3.slots = []; L3.labels = [];
+    L3.builtFor = c.id;
+  }
   var m = l3p("m", 27), v0 = l3p("v0", 20), v1 = v0 + 10;
   if(L3.dens && !L3.densOn){ L3.dens.forEach(function(o){ o.visible = o.name !== "l3zone"; }); L3.densOn = true; }
   if(c.g3d === true) L3.densOn = false;
@@ -10781,6 +10794,29 @@ function lab3dOn(){
   return !!(c && c.g3d);
 }
 
+/* 台面模式标签：真正 3D 的课标「3D 实验台」，画布绘制的课只标「实验台」
+   （画布课也能拖动转台，但只是平面投影，不宣称 3D，避免老师误以为可任意转动） */
+function labStageLabel(on){
+  var b = document.querySelector("#labDlg .lv-h1 b");
+  if(!b) return;
+  var t = on ? "3D 实验台" : "实验台";
+  if(b.textContent !== t) b.textContent = t;
+}
+
+/* 2D 画布课：把上一节 3D 课残留的 WebGL 画布 / 控制条 / 三区标签收起来，恢复 2D 画布
+   —— 不加这步时，先看 3D 课再切到喷泉、离子这两门 2D 课，画面上留着的是上一节课的台面 */
+function labStage2d(){
+  if(LAB.stage2d === true) return;
+  LAB.stage2d = true;
+  labStageLabel(false);
+  var cv = $("lab3d"); if(cv) cv.style.display = "none";
+  var ctl = $("l3ctl"); if(ctl) ctl.style.display = "none";
+  var zb = $("l3zlabels"); if(zb) zb.style.display = "none";
+  var lv = $("lvLegend"); if(lv) lv.style.display = "";
+  var c2 = $("labCanvas"); if(c2) c2.style.visibility = "";
+  if(window.L3 && L3.raf){ cancelAnimationFrame(L3.raf); L3.raf = 0; }
+}
+
 function lab3dSync(){
   if(window.l3SkinApply) window.l3SkinApply();
   var on = lab3dOn();
@@ -10788,6 +10824,8 @@ function lab3dSync(){
   var c2 = $("labCanvas");
   if(on){
     if(!l3init()){ return; }
+    LAB.stage2d = false;
+    labStageLabel(true);
     cv.style.display = "block";
     var ctl0 = $("l3ctl"); if(ctl0) ctl0.style.display = "flex";
     if(c2) c2.style.visibility = "hidden";
@@ -11280,6 +11318,7 @@ function labBackdrop(ctx){
 }
 function labDraw(){
   if(lab3dOn()){ lab3dSync(); return; }
+  labStage2d();          // 2D 画布课：先收起 3D 残留画布，避免上一节课的台面盖在上面
   if(!LAB.ctx) labFit();
   var ctx = LAB.ctx; if(!ctx) return;
   ctx.clearRect(0, 0, LAB.W, LAB.H);
