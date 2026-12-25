@@ -9241,7 +9241,20 @@ function l3label(txt, x, y, z, w, acc){
   return sp;
 }
 
-/* ---------- 密度课：读数视线引导（眼睛图标 + 水平虚线 + 读数要点） ---------- */
+/* ---------- 密度课：读数视线引导（平视 / 俯视 / 仰视三视角对照） ---------- */
+function l3sightTag(txt, col){
+  var c = document.createElement("canvas"); c.width = 200; c.height = 56;
+  var x = c.getContext("2d");
+  x.fillStyle = "rgba(14,20,28,.86)"; x.beginPath();
+  var rr = 16; x.moveTo(rr, 3); x.arcTo(197, 3, 197, 53, rr); x.arcTo(197, 53, 3, 53, rr); x.arcTo(3, 53, 3, 3, rr); x.arcTo(3, 3, 197, 3, rr); x.fill();
+  x.strokeStyle = col; x.lineWidth = 3; x.stroke();
+  x.fillStyle = col; x.font = "bold 22px system-ui,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(txt, 100, 29);
+  var t = new THREE.CanvasTexture(c);
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
+  sp.scale.set(1.5, 1.5*56/200, 1);
+  return sp;
+}
 function l3sightBuild(){
   if(L3.sight) return L3.sight;
   var g = new THREE.Group(); g.name = "l3sight";
@@ -9255,40 +9268,57 @@ function l3sightBuild(){
   eg.fillStyle = "#0d1620"; eg.beginPath(); eg.arc(64,64,8,0,Math.PI*2); eg.fill();
   eg.fillStyle = "#ffffff"; eg.beginPath(); eg.arc(58,58,4,0,Math.PI*2); eg.fill();
   var etex = new THREE.CanvasTexture(ec);
-  var eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: etex, transparent: true, depthWrite: false }));
-  eye.scale.set(.72,.72,1);
-  var lg = new THREE.BufferGeometry();
-  var lm = new THREE.LineDashedMaterial({ color: 0x9fe8ff, dashSize: .14, gapSize: .08, transparent: true, opacity: 1 });
-  var line = new THREE.Line(lg, lm);
-  var cv = document.createElement("canvas"); cv.width = 320; cv.height = 110;
+  function eyeDot(tint, sc){
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: etex, transparent: true, depthWrite: false, color: tint }));
+    sp.scale.set(sc, sc, 1); return sp;
+  }
+  var eye0 = eyeDot(0xffffff, .72);
+  var eye1 = eyeDot(0xffb3b3, .5);
+  var eye2 = eyeDot(0xffb3b3, .5);
+  function sightLine(col){
+    var geo = new THREE.BufferGeometry();
+    var mat = new THREE.LineDashedMaterial({ color: col, dashSize: .14, gapSize: .08, transparent: true, opacity: 1 });
+    return new THREE.Line(geo, mat);
+  }
+  var ln0 = sightLine(0x9fe8ff), ln1 = sightLine(0xf3a0a0), ln2 = sightLine(0xf3a0a0);
+  var cv = document.createElement("canvas"); cv.width = 320; cv.height = 84;
   var tex = new THREE.CanvasTexture(cv);
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
   sp.userData = { cv: cv };
   var g2 = cv.getContext("2d");
   g2.fillStyle = "rgba(14,20,28,.86)"; g2.beginPath();
-  var r = 26; g2.moveTo(r,4); g2.arcTo(316,4,316,106,r); g2.arcTo(316,106,4,106,r); g2.arcTo(4,106,4,4,r); g2.arcTo(4,4,316,4,r); g2.fill();
+  var r = 26; g2.moveTo(r,4); g2.arcTo(316,4,316,80,r); g2.arcTo(316,80,4,80,r); g2.arcTo(4,80,4,4,r); g2.arcTo(4,4,316,4,r); g2.fill();
   g2.strokeStyle = "#7fd8ff"; g2.lineWidth = 4; g2.stroke();
   g2.textAlign = "center"; g2.textBaseline = "middle";
   var l1 = "视线与凹液面最低处相平", fs1 = 25;
   g2.font = "bold " + fs1 + "px system-ui,sans-serif";
   while(g2.measureText(l1).width > 288 && fs1 > 17){ fs1--; g2.font = "bold " + fs1 + "px system-ui,sans-serif"; }
-  g2.fillStyle = "#dceaf7"; g2.fillText(l1, 160, 38);
-  g2.fillStyle = "#a5c2d8"; g2.font = "21px system-ui,sans-serif";
-  g2.fillText("俯视偏大 · 仰视偏小", 160, 78);
-  sp.scale.set(2.7, 2.7*110/320, 1);
-  g.add(eye); g.add(line); g.add(sp);
+  g2.fillStyle = "#dceaf7"; g2.fillText(l1, 160, 42);
+  sp.scale.set(2.7, 2.7*84/320, 1);
+  var tag1 = l3sightTag("俯视 → 偏大", "#f3a0a0");
+  var tag2 = l3sightTag("仰视 → 偏小", "#f3a0a0");
+  g.add(eye0); g.add(eye1); g.add(eye2);
+  g.add(ln0); g.add(ln1); g.add(ln2);
+  g.add(sp); g.add(tag1); g.add(tag2);
   g.visible = false;
   L3.scene.add(g);
-  L3.sight = { g: g, eye: eye, line: line, label: sp };
+  L3.sight = { g: g, eye: eye0, eyeHi: eye1, eyeLo: eye2, line: ln0, lineHi: ln1, lineLo: ln2, label: sp, tagHi: tag1, tagLo: tag2 };
   return L3.sight;
 }
 function l3sightUpdate(topY){
   if(!L3.sight) return;
   var s = L3.sight;
-  s.eye.position.set(1.15, topY, 0);
-  s.label.position.set(1.6, topY + .72, .2);
-  s.line.geometry.setFromPoints([new THREE.Vector3(1.45, topY, 0), new THREE.Vector3(2.06, topY, 0)]);
-  s.line.computeLineDistances();
+  var M = new THREE.Vector3(2.06, topY, 0);
+  var e0 = new THREE.Vector3(1.15, topY, 0);
+  var e1 = new THREE.Vector3(1.02, topY + .5, 0);
+  var e2 = new THREE.Vector3(1.02, topY - .5, 0);
+  s.eye.position.copy(e0); s.eyeHi.position.copy(e1); s.eyeLo.position.copy(e2);
+  s.line.geometry.setFromPoints([e0, M]); s.line.computeLineDistances();
+  s.lineHi.geometry.setFromPoints([e1, M]); s.lineHi.computeLineDistances();
+  s.lineLo.geometry.setFromPoints([e2, M]); s.lineLo.computeLineDistances();
+  s.label.position.set(1.6, topY + 1.25, .2);
+  s.tagHi.position.set(.35, topY + .5, .2);
+  s.tagLo.position.set(.35, topY - .5, .2);
 }
 
 function l3clear(){
@@ -13452,6 +13482,10 @@ window.__l3dbg = function(){
     out.labels = (L3.labels || []).map(function(s){ return s.userData && s.userData.txt; });
     out.sight = L3.sight ? { vis: L3.sight.g.visible,
       eye: L3.sight.eye.position.toArray().map(function(n){ return +n.toFixed(2); }),
+      eyeHi: L3.sight.eyeHi.position.toArray().map(function(n){ return +n.toFixed(2); }),
+      eyeLo: L3.sight.eyeLo.position.toArray().map(function(n){ return +n.toFixed(2); }),
+      tagHi: L3.sight.tagHi.position.toArray().map(function(n){ return +n.toFixed(2); }),
+      tagLo: L3.sight.tagLo.position.toArray().map(function(n){ return +n.toFixed(2); }),
       label: L3.sight.label.position.toArray().map(function(n){ return +n.toFixed(2); }) } : null;
     return out;
   }catch(e){ return { ok: false, err: String(e && e.message || e) }; }
