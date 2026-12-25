@@ -870,7 +870,10 @@ body.teacher #navClass,body.teacher #navHot{display:inline-flex}
   .lv-tools{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding-bottom:2px}
   .lv-tools select{flex:0 0 auto}
   .lv-stage{order:-1;height:46vh;min-height:300px}
-  #l3ctl{display:none!important}
+  /* 窄屏：3D 控制条改为左上角横排紧凑图标（显隐仍由 JS 按课型 inline 控制，display 不加 !important，
+     避免 2D 画布课被 CSS 强制显示）；方向/定位覆盖内联的竖排与右中居中 */
+  #l3ctl{flex-direction:row!important;left:8px!important;right:auto!important;top:8px!important;
+    transform:none!important;align-items:center;gap:6px;z-index:7}
   #l3ctl button{width:30px!important;height:30px!important;padding:0!important;font-size:0!important;border-radius:7px!important;
                 border-color:rgba(150,200,255,.3)!important;display:flex;align-items:center;justify-content:center}
   #l3ctl button::before{content:attr(data-ic);font-size:15px;font-weight:700;line-height:1}
@@ -9018,6 +9021,7 @@ function labPaint(){
 /* ---------- 画布 ---------- */
 /* ================= 3D 展台（three.js） ================= */
 var L3 = { ready: false, scene: null, cam: null, ren: null, cv: null, objs: {}, raf: 0, last: 0, drag: null };
+window.L3 = L3;
 
 function l3cv(){
   var cv = $("lab3d");
@@ -9202,9 +9206,9 @@ function l3init(){
   // 细线
   L3.scene.add(new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.2, 6), new THREE.MeshStandardMaterial({ color: 0xdfe6ee })));
 
-  l3label("① 托盘天平", -2.6, 3.7, .4, 2.9);
+  l3label("① 托盘天平", -2.2, 3.7, .4, 2.9);
   l3label("② 量筒 100 mL", 2.7, 4.0, 0, 3.2);
-  l3label("③ 石块", -4.9, 3.85, .4, 1.5);
+  l3label("③ 石块", -3.7, 1.75, .4, 1.4);
   L3.dens = [];
   L3.scene.traverse(function(o){ if((o.isMesh || o.isSprite) && o.name !== "bench") L3.dens.push(o); });
   try{ l3sightBuild(); }catch(e){}
@@ -13519,6 +13523,12 @@ window.__l3dbg = function(){
     out.mx = +out.mx.toFixed(3); out.my = +out.my.toFixed(3);
     out.area = +(out.mx * out.my * 4).toFixed(3);   // 内容外接框占画面面积比
     out.labels = (L3.labels || []).map(function(s){ return s.userData && s.userData.txt; });
+    out.labelNdc = (L3.labels || []).map(function(s){
+      var v = s.position.clone().project(L3.cam);
+      return { txt: s.userData && s.userData.txt,
+        ndc: [+v.x.toFixed(2), +v.y.toFixed(2)],
+        half: +(s.scale.x / 2).toFixed(2) };
+    });
     out.sight = L3.sight ? { vis: L3.sight.g.visible,
       eye: L3.sight.eye.position.toArray().map(function(n){ return +n.toFixed(2); }),
       eyeHi: L3.sight.eyeHi.position.toArray().map(function(n){ return +n.toFixed(2); }),
