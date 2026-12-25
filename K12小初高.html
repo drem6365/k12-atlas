@@ -9207,6 +9207,7 @@ function l3init(){
   l3label("③ 石块", -4.9, 3.85, .4, 1.5);
   L3.dens = [];
   L3.scene.traverse(function(o){ if((o.isMesh || o.isSprite) && o.name !== "bench") L3.dens.push(o); });
+  try{ l3sightBuild(); }catch(e){}
   L3.ready = true;
   try{ l3zonesInit(); l3zonesWrapRender(); }catch(e){}
   return true;
@@ -9240,6 +9241,56 @@ function l3label(txt, x, y, z, w, acc){
   return sp;
 }
 
+/* ---------- 密度课：读数视线引导（眼睛图标 + 水平虚线 + 读数要点） ---------- */
+function l3sightBuild(){
+  if(L3.sight) return L3.sight;
+  var g = new THREE.Group(); g.name = "l3sight";
+  var ec = document.createElement("canvas"); ec.width = 128; ec.height = 128;
+  var eg = ec.getContext("2d");
+  eg.clearRect(0,0,128,128);
+  eg.strokeStyle = "#e8f6ff"; eg.lineWidth = 9;
+  eg.beginPath(); eg.ellipse(64,64,46,30,0,0,Math.PI*2); eg.stroke();
+  eg.fillStyle = "#223448"; eg.beginPath(); eg.ellipse(64,64,42,26,0,0,Math.PI*2); eg.fill();
+  eg.fillStyle = "#9fe8ff"; eg.beginPath(); eg.arc(64,64,16,0,Math.PI*2); eg.fill();
+  eg.fillStyle = "#0d1620"; eg.beginPath(); eg.arc(64,64,8,0,Math.PI*2); eg.fill();
+  eg.fillStyle = "#ffffff"; eg.beginPath(); eg.arc(58,58,4,0,Math.PI*2); eg.fill();
+  var etex = new THREE.CanvasTexture(ec);
+  var eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: etex, transparent: true, depthWrite: false }));
+  eye.scale.set(.72,.72,1);
+  var lg = new THREE.BufferGeometry();
+  var lm = new THREE.LineDashedMaterial({ color: 0x9fe8ff, dashSize: .14, gapSize: .08, transparent: true, opacity: 1 });
+  var line = new THREE.Line(lg, lm);
+  var cv = document.createElement("canvas"); cv.width = 320; cv.height = 110;
+  var tex = new THREE.CanvasTexture(cv);
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.userData = { cv: cv };
+  var g2 = cv.getContext("2d");
+  g2.fillStyle = "rgba(14,20,28,.86)"; g2.beginPath();
+  var r = 26; g2.moveTo(r,4); g2.arcTo(316,4,316,106,r); g2.arcTo(316,106,4,106,r); g2.arcTo(4,106,4,4,r); g2.arcTo(4,4,316,4,r); g2.fill();
+  g2.strokeStyle = "#7fd8ff"; g2.lineWidth = 4; g2.stroke();
+  g2.textAlign = "center"; g2.textBaseline = "middle";
+  var l1 = "视线与凹液面最低处相平", fs1 = 25;
+  g2.font = "bold " + fs1 + "px system-ui,sans-serif";
+  while(g2.measureText(l1).width > 288 && fs1 > 17){ fs1--; g2.font = "bold " + fs1 + "px system-ui,sans-serif"; }
+  g2.fillStyle = "#dceaf7"; g2.fillText(l1, 160, 38);
+  g2.fillStyle = "#a5c2d8"; g2.font = "21px system-ui,sans-serif";
+  g2.fillText("俯视偏大 · 仰视偏小", 160, 78);
+  sp.scale.set(2.7, 2.7*110/320, 1);
+  g.add(eye); g.add(line); g.add(sp);
+  g.visible = false;
+  L3.scene.add(g);
+  L3.sight = { g: g, eye: eye, line: line, label: sp };
+  return L3.sight;
+}
+function l3sightUpdate(topY){
+  if(!L3.sight) return;
+  var s = L3.sight;
+  s.eye.position.set(1.15, topY, 0);
+  s.label.position.set(1.6, topY + .72, .2);
+  s.line.geometry.setFromPoints([new THREE.Vector3(1.45, topY, 0), new THREE.Vector3(2.06, topY, 0)]);
+  s.line.computeLineDistances();
+}
+
 function l3clear(){
   if(L3.kit){ L3.scene.remove(L3.kit); if(L3.kit.traverse) L3.kit.traverse(function(o){ if(o.geometry) o.geometry.dispose(); }); }
   if(L3.lever && L3.lever.g){ try{ L3.scene.remove(L3.lever.g); }catch(e){} }
@@ -9247,6 +9298,7 @@ function l3clear(){
   if(L3.water && L3.water.g){ try{ L3.scene.remove(L3.water.g); }catch(e){} } L3.water = null;
   if(L3.change && L3.change.g){ try{ L3.scene.remove(L3.change.g); }catch(e){} } L3.change = null;
   if(L3.circuit && L3.circuit.g){ try{ L3.scene.remove(L3.circuit.g); }catch(e){} } L3.circuit = null;
+  if(L3.sight){ try{ L3.scene.remove(L3.sight.g); }catch(e){} } L3.sight = null;
   l3camRestore();
   L3.lever = null; L3.noZones = false;
   L3.kit = new THREE.Group(); L3.scene.add(L3.kit); L3.slots = []; L3.labels = [];
@@ -10671,6 +10723,12 @@ function l3frame(now){
     w.stone.position.set(2.7, .41 + h - .35, 0);
     w.stone2 = w.stone;
   }
+
+  // 读数视线引导：仅「量筒初读 / 放入石块」两步出现，高度跟随凹液面
+  if(!L3.sight) l3sightBuild();
+  var sightOn = (st === 3 || st === 4);
+  L3.sight.g.visible = sightOn;
+  if(sightOn) l3sightUpdate(.41 + h);
 
   // 转台：改为按装置真实包围盒自适应（与器材课同一套解算），不再写死 16.4 / 9.6 远机位
   l3fitAny(false);
@@ -13392,6 +13450,9 @@ window.__l3dbg = function(){
     out.mx = +out.mx.toFixed(3); out.my = +out.my.toFixed(3);
     out.area = +(out.mx * out.my * 4).toFixed(3);   // 内容外接框占画面面积比
     out.labels = (L3.labels || []).map(function(s){ return s.userData && s.userData.txt; });
+    out.sight = L3.sight ? { vis: L3.sight.g.visible,
+      eye: L3.sight.eye.position.toArray().map(function(n){ return +n.toFixed(2); }),
+      label: L3.sight.label.position.toArray().map(function(n){ return +n.toFixed(2); }) } : null;
     return out;
   }catch(e){ return { ok: false, err: String(e && e.message || e) }; }
 };
