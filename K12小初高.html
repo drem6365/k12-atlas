@@ -10251,10 +10251,12 @@ function l3dist(){
   // 场景取景：按真实包围盒解出的最小机位优先（不再受画布缩放/宽高比的二次牵制）
   if(L3.autoR){
     // 以「按画布宽度自动给的缩放」为基线：基线不再把机位推远，手指/按钮放大缩小仍按相对倍数生效
-    var cvw = (L3.cv && (L3.cv.clientWidth || L3.cv.offsetWidth)) || 760;
-    var za = Math.max(.42, Math.min(1.5, cvw / 760));
+    var za = l3za();
     var zr = Math.max(.55, Math.min(1.6, (LAB.cam.zoom || za) / za));
-    return Math.max(2.4, Math.min(34, L3.autoR / zr));
+    var d0 = Math.max(2.4, Math.min(34, L3.autoR / zr));
+    // 放大夹取：机位再近就会把包围盒角点推出画面，这里兜住
+    var hr = l3hardR();
+    return hr ? Math.max(hr, d0) : d0;
   }
   var halfW = (L3.fit && L3.fit.w) || 7.5, halfH = (L3.fit && L3.fit.h) || 4.9;   // 按课程取景
   var dW = halfW / (Math.tan(vf / 2) * Math.max(.35, asp));
@@ -10277,8 +10279,8 @@ function l3ctlEnsure(){
       var a = b.getAttribute("data-a");
       if(a === "l") LAB.cam.yaw = (LAB.cam.yaw || .5) - .28;
       if(a === "r") LAB.cam.yaw = (LAB.cam.yaw || .5) + .28;
-      if(a === "o") LAB.cam.zoom = Math.min(1.9, (LAB.cam.zoom || 1.12) * 1.18);
-      if(a === "i") LAB.cam.zoom = Math.max(.6, (LAB.cam.zoom || 1.12) / 1.18);
+      if(a === "o") LAB.cam.zoom = l3zset((LAB.cam.zoom || l3za()) * 1.18);
+      if(a === "i") LAB.cam.zoom = l3zset((LAB.cam.zoom || l3za()) / 1.18);
       if(a === "x"){
         LAB.cam.yaw = .5;
         var cv0 = L3.cv, cw = (cv0 && (cv0.clientWidth || cv0.offsetWidth)) || 760;
@@ -10410,26 +10412,20 @@ function l3bindCam(){
   cv.dataset.camBound = "1";
   var pts = {}, last = null, pinch0 = 0, z0 = 1;
   cv.style.touchAction = "none";
-  /* 双击 = 细节视图：放大 1.6 倍，标签让位（重叠即隐藏） */
+  /* 双击 = 文字让位视图：只收起贴片文字，机位不动（旧版文案写「放大 1.6×」但 labFit() 会把缩放重置，等于没放大，改成如实描述） */
   cv.addEventListener("dblclick", function(e){
     LAB.detail = !LAB.detail;
-    if(LAB.detail){
-      LAB.zoomSave = LAB.cam.zoom || 1.12;
-      LAB.cam.zoom = Math.min(1.9, (LAB.cam.zoom || 1.12) * 1.6);
-    } else {
-      LAB.cam.zoom = LAB.zoomSave || 1.12;
-    }
-    if(L3.kit && L3.kit.traverse){
-      L3.kit.traverse(function(o){ if(o.isSprite) o.visible = !LAB.detail; });
-    }
+    if(L3.scene) L3.scene.traverse(function(o){ if(o.isSprite) o.visible = !LAB.detail; });   // 全场景 sprite 一起收（密度课贴片挂 scene 根、L3.labels 会被切课清空）
+
     labFit(); labDraw();
     var b = document.getElementById("l3dtTag");
     if(!b){
       b = document.createElement("div"); b.id = "l3dtTag";
-      b.style.cssText = "position:absolute;left:8px;top:8px;z-index:7;padding:4px 9px;border-radius:12px;background:rgba(12,18,26,.75);color:#cfe2f5;font-size:12px;border:1px solid rgba(150,200,255,.3)";
+      b.style.cssText = "position:absolute;left:8px;z-index:7;padding:4px 9px;border-radius:12px;background:rgba(12,18,26,.75);color:#cfe2f5;font-size:12px;border:1px solid rgba(150,200,255,.3)";
       $("lvStage").appendChild(b);
     }
-    b.textContent = LAB.detail ? "细节 1.6× · 文字已让位 · 双击退出" : "全台视角";
+    b.style.top = (LAB.W && LAB.W < 620 ? "46px" : "8px");   // 窄屏让开左上角控制条
+    b.textContent = LAB.detail ? "文字已让位 · 双击恢复" : "全台视角";
     b.style.display = "block";
     clearTimeout(b._t); b._t = setTimeout(function(){ if(!LAB.detail) b.style.display = "none"; }, 2200);
   });
@@ -10455,7 +10451,7 @@ function l3bindCam(){
     } else if(ks.length === 2 && pinch0 > 1){
       var a = pts[ks[0]], b = pts[ks[1]];
       var d = Math.hypot(a.x - b.x, a.y - b.y);
-      LAB.cam.zoom = Math.max(.6, Math.min(1.9, z0 * d / pinch0));
+      LAB.cam.zoom = l3zset(z0 * d / pinch0);
       l3frameOnce();
     }
   });
@@ -10463,12 +10459,13 @@ function l3bindCam(){
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.addEventListener("wheel", function(e){
     e.preventDefault();
-    LAB.cam.zoom = Math.max(.6, Math.min(1.9, (LAB.cam.zoom || 1) * (e.deltaY < 0 ? 1.08 : 1 / 1.08)));
+    LAB.cam.zoom = l3zset((LAB.cam.zoom || l3za()) * (e.deltaY < 0 ? 1.08 : 1 / 1.08));
     l3frameOnce();
   }, { passive: false });
 }
 function l3frameOnce(){
   try{ if(L3.ren && L3.scene && L3.cam) L3.ren.render(L3.scene, L3.cam); }catch(e){}
+  try{ l3zsync(); }catch(e){}
 }
 function l3electrons(now){
   var slots = L3.slots || {};
@@ -10738,7 +10735,7 @@ function l3frame(now){
     L3.builtFor = c.id;
   }
   var m = l3p("m", 27), v0 = l3p("v0", 20), v1 = v0 + 10;
-  if(L3.dens && !L3.densOn){ L3.dens.forEach(function(o){ o.visible = o.name !== "l3zone"; }); L3.densOn = true; }
+  if(L3.dens && !L3.densOn){ L3.dens.forEach(function(o){ o.visible = (o.name !== "l3zone") && !(LAB.detail && o.isSprite); }); L3.densOn = true; }
   if(c.g3d === true) L3.densOn = false;
   // 密度是物理课：化学台面的三区（反应区/支架区/试剂区）不该出现在这块台面上
   if(!L3.densZoneHid){
@@ -13514,6 +13511,9 @@ window.__l3dbg = function(){
       cam: [+L3.cam.position.x.toFixed(2), +L3.cam.position.y.toFixed(2), +L3.cam.position.z.toFixed(2)],
       dist: +L3.cam.position.length().toFixed(2), pts: (L3.fitPts || []).length, mx: 0, my: 0, off: 0 };
     out.fixR = +l3dist().toFixed(2);
+    out.hr = +(l3hardR() || 0).toFixed(2);            // 夹取后的最近机位
+    out.zcap = +(l3zcap() || 0).toFixed(3);           // 放大命令上限
+    out.detail = !!LAB.detail;
     (L3.fitPts || []).forEach(function(p){
       var v = p.clone().project(L3.cam);
       if(Math.abs(v.x) > out.mx) out.mx = Math.abs(v.x);
@@ -13541,6 +13541,42 @@ window.__l3dbg = function(){
 };
 
 
+/* ===== 放大夹取（第三十一轮）：按钮 / 双指 / 滚轮放大到顶就停，包围盒角点不出画 ===== */
+function l3za(){
+  var cvw = (L3.cv && (L3.cv.clientWidth || L3.cv.offsetWidth)) || 760;
+  return Math.max(.42, Math.min(1.5, cvw / 760));
+}
+var _l3hr = null;
+function l3hardR(){
+  if(!L3.cam || !L3.fitPts || !L3.fitPts.length || !L3.autoR) return 0;
+  var yaw = (LAB.cam && LAB.cam.yaw) || .5;
+  var pit = (LAB.cam && LAB.cam.pitch == null) ? .2 : (LAB.cam.pitch || 0);
+  if(_l3hr && _l3hr.pts === L3.fitPts && _l3hr.yaw === yaw && _l3hr.pit === pit &&
+     _l3hr.asp === L3.cam.aspect && _l3hr.ar === L3.autoR) return _l3hr.r;
+  var r = l3fitSolve(L3.fitPts, .04);           // 角点贴住画面内沿（|ndc|≈0.96）
+  _l3hr = { pts: L3.fitPts, yaw: yaw, pit: pit, asp: L3.cam.aspect, ar: L3.autoR, r: r };
+  return r;
+}
+function l3zcap(){                               // 命令层放大上限，0 表示不设限
+  if(!L3.autoR) return 0;
+  var hr = l3hardR(); if(!hr) return 0;
+  return l3za() * Math.min(1.6, L3.autoR / hr);
+}
+function l3zset(v){                              // 统一入口：放大到顶不再叠加，缩到最远也停住（窄屏基线 <0.6 时旧地板会让「缩小」反而变近）
+  var za = l3za();
+  var lo = za * .55, hi = Math.min(1.9, za * 1.6);
+  var z = l3zcap(); if(z) hi = Math.min(hi, z);
+  return Math.max(lo, Math.min(hi, v));
+}
+function l3zsync(){                              // 到顶时把放大键置灰，避免连按以为坏了
+  var c = $("l3ctl"); if(!c) return;
+  var o = c.querySelector('button[data-a="o"]'), i = c.querySelector('button[data-a="i"]');
+  var za = l3za(), z = l3zcap(), zin = LAB.cam.zoom || za;
+  var at = !!(z && zin >= z - 1e-3);
+  var fine = zin > za * .55 + 1e-3;
+  if(o){ o.style.opacity = at ? ".42" : ""; o.title = at ? "放大（已到最大，再放大器材会出画）" : "放大"; }
+  if(i){ i.style.opacity = fine ? "" : ".42"; i.title = fine ? "缩小" : "缩小（已到最远）"; }
+}
 /* 册次自查探针（第二十四轮）：每一门课的「教材出处」与每档筛选的真实门数 */
 window.__lvdbg = function(){
   return { n: LAB_COURSES.length,
