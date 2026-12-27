@@ -4,3 +4,4 @@ _tools/__pycache__/
 *.pyc
 books/
 __pycache__/
+.audit32/
