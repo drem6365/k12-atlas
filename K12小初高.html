@@ -5572,14 +5572,14 @@ document.addEventListener('click', function(e){
 });
 
 var LAB_PAGE = {
-  candle: ["huaxue-9s", 23], air: ["huaxue-9s", 36], o2prep: ["huaxue-9s", 49], o2prop: ["huaxue-9s", 44],
-  electrolysis: ["huaxue-9s", 97], diffusion: ["huaxue-9s", 62], mass: ["huaxue-9s", 116],
-  co2: ["huaxue-9s", 151], burn: ["huaxue-9s", 164], instgal: ["huaxue-9s", 22],
-  metal: ["huaxue-9x", 14], solution: ["huaxue-9x", 59], salt: ["huaxue-9x", 60],
+  candle: ["huaxue-9s", 23], air: ["huaxue-9s", 38], o2prep: ["huaxue-9s", 52], o2prop: ["huaxue-9s", 46],
+  electrolysis: ["huaxue-9s", 99], diffusion: ["huaxue-9s", 71], mass: ["huaxue-9s", 119],
+  co2: ["huaxue-9s", 163], burn: ["huaxue-9s", 167], instgal: ["huaxue-9s", 22],
+  metal: ["huaxue-9x", 19], solution: ["huaxue-9x", 61], salt: ["huaxue-9x", 66],
   iron: ["huaxue-hs1", 74], sodium: ["huaxue-hs1", 45], cl2: ["huaxue-hs1", 50], flame: ["huaxue-hs1", 46],
   fountain: ["huaxue-hs2", 17], ion: ["huaxue-hs1", 20], titration: ["huaxue-hsx1", 97], galvanic: ["huaxue-hsx1", 102],
   molecule: ["huaxue-hsx2", 43], diamond: ["huaxue-hsx2", 80], nacl: ["huaxue-hsx2", 88], cscl: ["huaxue-hsx2", 88],
-  parabola: ["shuxue-9s", 36], density: ["wuli-8s", 155]
+  parabola: ["shuxue-9s", 38], density: ["wuli-8s", 155]
 };
 
 var LAB_EXTRA = {
@@ -10712,8 +10712,9 @@ function l3frame(now){
   if(c.g3d && c.g3d.circuit) l3circuitUpdate();
   var st = LAB.step;
   if(c.g3d !== true){
-    if(!L3.builtFor || L3.builtFor !== c.id){ l3build(c); L3.builtFor = c.id; if(L3.dens) L3.dens.forEach(function(o){ o.visible = false; }); }
+    if(!L3.builtFor || L3.builtFor !== c.id){ l3build(c); L3.builtFor = c.id; L3.fitStep = -1; if(L3.dens) L3.dens.forEach(function(o){ o.visible = false; }); }
     l3apply(c, st);
+    if(L3.fitStep !== st){ L3.fitStep = st; try{ l3fitAny(true); }catch(e){} }
     var y2 = LAB.cam.yaw || .5;
     var R = l3dist();
     var pit = (LAB.cam.pitch == null ? .2 : LAB.cam.pitch);
@@ -13418,12 +13419,33 @@ function l3circuitUpdate(){
 
 /* ===== 取景自适应：按场景真实包围盒解最小机位（件数多也不退到远处） ===== */
 var _l3fitCam = null;
+/* 只算「当前这一步真的看得见」的器材包围盒：setFromObject 会把尚未出现（visible=false）的器材也框进去，
+   一步只摆 2 件时也被按 8 件的盒子退到远处，器材在画面里就显小。这里逐层跳过隐藏子树。 */
+function l3visBox(root){
+  var box = new THREE.Box3(), any = false;
+  function walk(o){
+    if(!o || !o.visible) return;
+    if(o.updateWorldMatrix) o.updateWorldMatrix(false, false);
+    var g = o.geometry;
+    if(g){
+      if(!g.boundingBox) g.computeBoundingBox();
+      var bb = g.boundingBox;
+      if(bb && !bb.isEmpty() && o.matrixWorld){
+        box.union(bb.clone().applyMatrix4(o.matrixWorld)); any = true;
+      }
+    }
+    var ch = o.children || [];
+    for(var i = 0; i < ch.length; i++) walk(ch[i]);
+  }
+  walk(root);
+  return any ? box : null;
+}
 function l3fitPtsAll(){
   var pts = [];
   try{
     if(!L3.kit) return pts;
-    var box = new THREE.Box3().setFromObject(L3.kit);
-    if(box.isEmpty()) return pts;
+    var box = l3visBox(L3.kit);
+    if(!box || box.isEmpty()) return pts;
     var y0 = Math.min(.34, box.min.y), y1 = box.max.y;
     [[box.min.x, y0, box.min.z], [box.max.x, y0, box.min.z], [box.min.x, y0, box.max.z], [box.max.x, y0, box.max.z],
      [box.min.x, y1, box.min.z], [box.max.x, y1, box.min.z], [box.min.x, y1, box.max.z], [box.max.x, y1, box.max.z]
