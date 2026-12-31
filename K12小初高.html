@@ -13480,11 +13480,34 @@ function l3visBox(root){
   walk(root);
   return any ? box : null;
 }
+/* 取景包围盒 = 器材盘（L3.kit）∪ 课程自带装置组。
+   科学 5 门（杠杆 / 溶解 / 物态 / 变化 / 电路）的装置是 G.name=… 的独立组，直接挂在 L3.scene 下、
+   不在 L3.kit 里：只框器材盘时杠杆课按「托盘上几块钩码」解机位，机位退到 3.5，
+   3.44 单位长的杠杆尺两端就顶出画面（第三十八轮实测：装置 8 个角点 6 个出画，mx 1.42）。 */
+var L3_DEVSET = { bench: 1, l3zone: 1, l3shadow: 1 };
+function l3fitBox(){
+  var box = null, any = false;
+  function add(b){ if(b && !b.isEmpty()){ if(!box) box = new THREE.Box3(); box.union(b); any = true; } }
+  if(L3.kit) add(l3visBox(L3.kit));
+  var ch = (L3.scene && L3.scene.children) || [];
+  for(var i = 0; i < ch.length; i++){
+    var o = ch[i];
+    if(o.isSprite){                                   // 具名标注也框进来：不框的话「右钩码」会被挤出画布右沿
+      if(o.visible) add(new THREE.Box3(
+        new THREE.Vector3(o.position.x - Math.abs(o.scale.x) / 2, o.position.y - Math.abs(o.scale.y) / 2, o.position.z),
+        new THREE.Vector3(o.position.x + Math.abs(o.scale.x) / 2, o.position.y + Math.abs(o.scale.y) / 2, o.position.z)));
+      continue;
+    }
+    if(!o || !o.name || o === L3.kit) continue;        // 只认具名子树：台面/三区/灯光/阴影贴片不算装置
+    if(L3_DEVSET[o.name] || o.isLight || o.isCamera) continue;
+    add(l3visBox(o));
+  }
+  return any ? box : null;
+}
 function l3fitPtsAll(){
   var pts = [];
   try{
-    if(!L3.kit) return pts;
-    var box = l3visBox(L3.kit);
+    var box = l3fitBox();
     if(!box || box.isEmpty()) return pts;
     var y0 = Math.min(.34, box.min.y), y1 = box.max.y;
     [[box.min.x, y0, box.min.z], [box.max.x, y0, box.min.z], [box.min.x, y0, box.max.z], [box.max.x, y0, box.max.z],
