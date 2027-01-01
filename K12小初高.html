@@ -1461,6 +1461,30 @@ dialog:not(.lab-dlg):not(.bkr){max-height:calc(100vh - 24px);max-height:calc(100
   #labSteps .lv-step{height:26px;padding:0 8px 0 3px;font-size:calc(var(--fs) * .80)}
   #labSteps .lv-step b{width:18px;height:18px}
 }
+/* ===== 3D 机位控制：从画布浮层移到底栏工具栏（第三十九轮） =====
+   原因：浮层 66×194 px 固定在画布右中，永远压住装置右端（杠杆课右钩码标注被挡一半）。
+   放进底栏后画布不再有任何常驻浮层按钮，遮挡问题从「算机位躲开」变成「结构上没有覆盖」。 */
+#l3ctl{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  transform:none!important;z-index:auto;display:none;flex-direction:row;gap:5px;align-items:center;
+  margin-left:6px;padding-left:9px;border-left:1px solid #e3e9f1}
+#l3ctl::before{content:"机位";font-size:11px;font-weight:800;color:#93a0b1;letter-spacing:.6px;margin-right:1px}
+#l3ctl button{width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #d6dee9;background:#fff;
+  color:#3d4a5c;font-size:0;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .15s,border-color .15s}
+#l3ctl button::before{content:attr(data-ic);font-size:14px;line-height:1}
+#l3ctl button:hover{background:#f1f6fc;border-color:#b7c8dc}
+#l3ctl button:active{background:#e6effa}
+/* 窄屏：底栏换成两行（按钮一行、机位一行），不横向溢出 */
+@media (max-width:900px){
+  /* 窄屏底栏两行：第一行 上一步/下一步/自动播放，第二行 复位/页码/标注/机位；机位只留图标（title 有说明） */
+  #labDlg .lv-foot{flex-wrap:wrap;row-gap:7px}
+  #l3ctl{flex:0 0 auto;margin-left:auto!important;padding-left:7px;border-left:1px solid #e3e9f1}
+  #l3ctl::before{display:none}
+  #l3ctl button{width:28px!important;height:28px!important}
+}
+@media (min-width:1800px){
+  #l3ctl button{height:34px!important;width:34px!important;font-size:0!important;padding:0!important}
+}
 </style>
 </head>
 <body>
@@ -10307,14 +10331,18 @@ function l3dist(){
 
 function l3ctlEnsure(){
   var st = $("lvStage"); if(!st || $("l3ctl")) return;
+  /* 第三十九轮：挂到实验台底栏（.lv-foot）最右端，画布内不再有常驻浮层按钮 */
+  var host = document.querySelector("#labDlg .lv-foot") || st;
   var d = document.createElement("div"); d.id = "l3ctl";
-  d.style.cssText = "position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:6;display:none;flex-direction:column;gap:6px;align-items:flex-end";
+  d.setAttribute("role", "group"); d.setAttribute("aria-label", "3D 机位");
+  d.style.cssText = "display:none;flex-direction:row;gap:5px;align-items:center;margin-left:6px";
   d.innerHTML = ['<button data-a="l" data-ic="⟲" title="左转">⟲ 左转</button>','<button data-a="r" data-ic="⟳" title="右转">⟳ 右转</button>',
                  '<button data-a="o" data-ic="+" title="放大">＋ 放大</button>','<button data-a="i" data-ic="−" title="缩小">－ 缩小</button>',
                  '<button data-a="x" data-ic="⌂" title="复位">复位</button>'].join("");
-  st.appendChild(d);
+  host.appendChild(d);
   d.querySelectorAll("button").forEach(function(b){
-    b.style.cssText = "height:34px;padding:0 10px;border-radius:10px;white-space:nowrap;border:1px solid rgba(150,200,255,.35);background:rgba(16,22,30,.72);color:#dbe9f7;font-size:13.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)";
+    b.style.cssText = "width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #d6dee9;background:#fff;color:#3d4a5c;font-size:0;font-weight:800;cursor:pointer";
+    b.setAttribute("aria-label", b.getAttribute("title") || "");
     b.onclick = function(){
       var a = b.getAttribute("data-a");
       if(a === "l") LAB.cam.yaw = (LAB.cam.yaw || .5) - .28;
@@ -10335,10 +10363,15 @@ function l3tipsEnsure(){
   var st = $("lvStage"); if(!st) return;
   var b = $("l3tipsBtn");
   if(!b){
-    b = document.createElement("button"); b.id = "l3tipsBtn"; b.textContent = "标注";
-    b.style.cssText = "position:absolute;right:8px;top:8px;z-index:7;height:28px;padding:0 10px;border-radius:14px;border:1px solid rgba(150,200,255,.35);background:rgba(12,18,26,.72);color:#cfe2f5;font-size:12.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)";
+    /* 第三十九轮：与机位条一起挪到底栏，画布右上角不再有常驻按钮压装置 */
+    var hostT = document.querySelector("#labDlg .lv-foot") || st;
+    b = document.createElement("button"); b.id = "l3tipsBtn"; b.type = "button";
+    b.textContent = "标注";
+    b.title = "本课标注清单"; b.setAttribute("aria-label", "本课标注清单");
+    b.style.cssText = "height:30px;padding:0 11px;border-radius:8px;border:1px solid #d6dee9;background:#fff;color:#3d4a5c;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap";
     b.onclick = function(){
       var ov = $("l3tipsOv");
+      b.style.background = ov ? "#fff" : "#e8f1fb";
       if(ov){ ov.parentNode.removeChild(ov); return; }
       var c = null; try{ c = labCourse(); }catch(e){}
       var list = (c && c.bench) || [];
@@ -10358,7 +10391,9 @@ function l3tipsEnsure(){
         }).join("");
       st.appendChild(ov);
     };
-    st.appendChild(b);
+    var cam = $("l3ctl");
+    if(hostT !== st && cam && cam.parentNode === hostT) hostT.insertBefore(b, cam);
+    else hostT.appendChild(b);
   }
 }
 setTimeout(function(){ l3ctlEnsure(); l3tipsEnsure(); }, 0);
