@@ -10573,7 +10573,6 @@ function l3labelSpread(){
   });
   var lk = Math.max(.72, Math.min(1, 1 - (arr.length - 6) * .05));   // 器材越多字越小，13 件的图鉴课也不糊成一团
   var list = null, rest = 0;
-
   function build(){
     list = arr.map(function(sp){
       var baseW = sp.parent ? sp.parent.localToWorld(sp.userData.base.clone()) : sp.userData.base.clone();
@@ -10779,29 +10778,34 @@ function l3zonesSync(){
   if(L3Z.box.style.display !== "none") L3Z.box.style.display = "";
   try{ l3zoneAvoid(w, h); }catch(e){}
 }
-/* 区域牌让位于器材标签：压住了就淡出，避免两层字叠在一起 */
-function l3zoneAvoid(w, h){
-  if(!L3Z.on || !L3Z.box) return;
-  if(!L3.cam || !(L3.labels || []).length) return;
-  var rects = L3.labels.map(function(sp){
-    if(!sp.visible) return null;
-    var p = sp.position.clone().project(L3.cam);
-    var dist = L3.cam.position.distanceTo(sp.position);
-    var px = h / (2 * Math.tan(L3.cam.fov * Math.PI / 360) * Math.max(.1, dist));
-    var cx = (p.x * .5 + .5) * w, cy = (-p.y * .5 + .5) * h;
+/* 区域牌让位于器材标签：压住了就淡出，避免两层字叠在一起
+   （改用「画布实测矩形 + 牌子自身 DOM 矩形」比对：窄屏时舞台比画布高，旧版按舞台坐标算会漏判） */
+function l3zoneAvoid(){
+  if(!L3Z.on || !L3Z.box || !L3Z.items || !L3.cam) return;
+  var cv = l3cv(); if(!cv) return;
+  var cr = cv.getBoundingClientRect(), cw = cv.clientWidth || cv.offsetWidth || 0, ch = cv.clientHeight || cv.offsetHeight || 0;
+  if(!cw || !ch || !cr.width) return;
+  var rects = [];
+  (L3.labels || []).forEach(function(sp){
+    if(!sp.visible || !sp.userData) return;
+    var wp = new THREE.Vector3(); sp.getWorldPosition(wp);
+    var dist = Math.max(1.5, L3.cam.position.distanceTo(wp));
+    var px = ch / (2 * Math.tan(L3.cam.fov * Math.PI / 360) * dist);
+    var v = wp.clone().project(L3.cam);
+    var cx = (v.x * .5 + .5) * cw, cy = (-v.y * .5 + .5) * ch;
     var hw = sp.scale.x * .5 * px, hh = sp.scale.y * .5 * px;
-    return { x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh };
-  }).filter(Boolean);
+    rects.push({ x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh });
+  });
   L3Z.items.forEach(function(it){
-    var el = it.el; if(!el || !it.__vis) return;
-    var bw = el.offsetWidth, bh = el.offsetHeight;
+    var el = it.el; if(!el) return;
+    var r = el.getBoundingClientRect(), bw = r.width, bh = r.height;
     if(!bw || !bh) return;
-    var x0 = it.x - bw / 2, x1 = it.x + bw / 2, y0 = it.y - bh / 2, y1 = it.y + bh / 2;
+    var x0 = r.left - cr.left, x1 = r.right - cr.left, y0 = r.top - cr.top, y1 = r.bottom - cr.top;
     var hit = false;
     for(var i = 0; i < rects.length; i++){
-      var r = rects[i];
-      var ox = Math.min(x1, r.x1) - Math.max(x0, r.x0), oy = Math.min(y1, r.y1) - Math.max(y0, r.y0);
-      if(ox > 4 && oy > 4 && ox * oy > bw * bh * .22){ hit = true; break; }
+      var q = rects[i];
+      var ox = Math.min(x1, q.x1) - Math.max(x0, q.x0), oy = Math.min(y1, q.y1) - Math.max(y0, q.y0);
+      if(ox > 2 && oy > 2 && ox * oy > bw * bh * .12){ hit = true; break; }   // 12%：标注字比区名更具体，被盖住就让位
     }
     el.style.opacity = hit ? 0 : 1;
     el.style.pointerEvents = hit ? "none" : "";
@@ -13704,8 +13708,25 @@ window.__l3lb = function(){
       var oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
       if(ox > 1 && oy > 1){ pairs.push({ a: a.txt, b: b.txt, ox: +ox.toFixed(1), oy: +oy.toFixed(1) }); if(ox * oy > worst) worst = +(ox * oy).toFixed(1); }
     }
+    var zo = 0, zp = [];
+    try{
+      var zb2 = document.getElementById("l3zlabels"), cr2 = cv.getBoundingClientRect();
+      if(zb2 && cr2.width){
+        [].forEach.call(zb2.children, function(el){
+          var cs2 = getComputedStyle(el);
+          if(cs2.display === "none" || Number(cs2.opacity) < .05) return;
+          var r2 = el.getBoundingClientRect();
+          if(r2.width < 10 || r2.height < 8) return;
+          var z = { x0: r2.left - cr2.left, x1: r2.right - cr2.left, y0: r2.top - cr2.top, y1: r2.bottom - cr2.top, w: r2.width, h: r2.height };
+          arr.forEach(function(it){
+            var ox = Math.min(it.x1, z.x1) - Math.max(it.x0, z.x0), oy = Math.min(it.y1, z.y1) - Math.max(it.y0, z.y0);
+            if(ox > 2 && oy > 2 && ox * oy > z.w * z.h * .12){ zo++; zp.push({ txt: it.txt, zone: el.textContent.trim(), ox: +ox.toFixed(1), oy: +oy.toFixed(1) }); }
+          });
+        });
+      }
+    }catch(e){}
     return { ok: true, w: w, h: h, n: arr.length, out: arr.filter(function(x){ return x.out; }).length,
-      over: pairs.length, worst: worst, pairs: pairs, items: arr };
+      over: pairs.length, worst: worst, pairs: pairs, zoneOver: zo, zonePairs: zp, items: arr };
   }catch(e){ return { ok: false, err: String(e && e.message || e) }; }
 };
 window.__l3dbg = function(){
