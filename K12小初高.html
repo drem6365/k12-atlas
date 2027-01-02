@@ -9278,6 +9278,7 @@ function l3init(){
   try{ l3sightBuild(); }catch(e){}
   L3.ready = true;
   try{ l3zonesInit(); l3zonesWrapRender(); }catch(e){}
+  try{ l3labelWrap(); }catch(e){}
   return true;
 }
 
@@ -10557,42 +10558,87 @@ function l3electrons(now){
     }
   });
 }
-/* 标签防重叠：按屏幕矩形做竖向推挤，观感上不再互相压住 */
+/* 标签防重叠：屏幕空间最小位移（竖向为主、横向兜底、夹在当前画布内），每帧从基准位重解，不累积漂移 */
 function l3labelSpread(){
-  var arr = (L3.labels || []).filter(function(sp){ return sp.visible && sp.userData.base; });
+  var arr = (L3.labels || []).filter(function(sp){ return sp.visible && sp.userData && sp.userData.base; });
   if(arr.length < 2 || !L3.cam) return;
   var cv = l3cv(); if(!cv) return;
   var w = cv.clientWidth || cv.offsetWidth || 1, h = cv.clientHeight || cv.offsetHeight || 1;
-  var cam = L3.cam, up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
-  // 器材多、标签挤时统一缩一档，12 件器材也不至于糊成一坨；少的时候保持原字号
-  var lk = Math.max(.74, Math.min(1, 1 - (arr.length - 6) * .045));
+  if(w < 40 || h < 40) return;
+  var cam = L3.cam, pad = 5, gap = 6;
+  var right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+  var up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
   arr.forEach(function(sp){
     if(!sp.userData.bx){ sp.userData.bx = sp.scale.x; sp.userData.by = sp.scale.y; }
-    sp.scale.x = sp.userData.bx * lk; sp.scale.y = sp.userData.by * lk;
   });
-  var list = arr.map(function(sp){
-    var p = sp.userData.base.clone().project(cam);
-    var sx = (p.x * .5 + .5) * w, sy = (-p.y * .5 + .5) * h;
-    var dist = cam.position.distanceTo(sp.position);
-    var px = h / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(.1, dist));
-    return { sp: sp, sx: sx, sy: sy, hw: sp.scale.x * .5 * px + 2, hh: sp.scale.y * .5 * px + 1, px: px, dy: 0 };
-  });
-  list.sort(function(a, b){ return a.sy - b.sy; });
-  // 推挤跑两遍：一遍只能保证相邻的让开，密集的课第二遍把残余重叠也推开
-  for(var pass = 0; pass < 2; pass++){
-    for(var i = 0; i < list.length; i++){
-      for(var j = 0; j < i; j++){
-        var a = list[j], b = list[i];
-        var ox = Math.min(a.sx + a.hw, b.sx + b.hw) - Math.max(a.sx - a.hw, b.sx - b.hw);
-        var ay0 = a.sy - a.hh + a.dy, ay1 = a.sy + a.hh + a.dy;
-        var by0 = b.sy - b.hh + b.dy, by1 = b.sy + b.hh + b.dy;
-        var oy = Math.min(ay1, by1) - Math.max(ay0, by0);
-        if(ox > 2 && oy > 0.5) b.dy += oy + 3;
-      }
-    }
+  var lk = Math.max(.72, Math.min(1, 1 - (arr.length - 6) * .05));   // 器材越多字越小，13 件的图鉴课也不糊成一团
+  var list = null, rest = 0;
+
+  function build(){
+    list = arr.map(function(sp){
+      var baseW = sp.parent ? sp.parent.localToWorld(sp.userData.base.clone()) : sp.userData.base.clone();
+      var dist = Math.max(1.5, cam.position.distanceTo(baseW));
+      var px = h / (2 * Math.tan(cam.fov * Math.PI / 360) * dist);
+      // 窄屏（画布小）字会被压到看不清：给屏幕上最小字高兜底，再按器材数缩档
+      var k = lk, hh0 = sp.userData.by * px * k;
+      if(hh0 < 13) k *= 13 / Math.max(.01, hh0);
+      sp.scale.x = sp.userData.bx * k; sp.scale.y = sp.userData.by * k;
+      var v = baseW.clone().project(cam);
+      return { sp: sp, baseW: baseW, px: px,
+        cx: (v.x * .5 + .5) * w, cy: (-v.y * .5 + .5) * h,
+        hw: sp.scale.x * .5 * px + 1.5, hh: sp.scale.y * .5 * px + 1, dx: 0, dy: 0 };
+    });
+    list.sort(function(a, b){ return a.cy - b.cy; });
   }
+  function clampAll(){
+    list.forEach(function(q){
+      var lox = pad + q.hw - q.cx, hix = w - pad - q.hw - q.cx;
+      q.dx = lox <= hix ? Math.max(lox, Math.min(hix, q.dx)) : (w * .5 - q.cx);
+      var loy = pad + q.hh - q.cy, hiy = h - pad - q.hh - q.cy;
+      q.dy = loy <= hiy ? Math.max(loy, Math.min(hiy, q.dy)) : (h * .5 - q.cy);
+    });
+  }
+  function relax(){
+    for(var it = 0; it < 60; it++){
+      var moved = 0;
+      for(var i = 0; i < list.length; i++){
+        for(var j = 0; j < i; j++){
+          var a = list[j], b = list[i];
+          var ox = Math.min(a.cx + a.dx + a.hw, b.cx + b.dx + b.hw) - Math.max(a.cx + a.dx - a.hw, b.cx + b.dx - b.hw);
+          var oy = Math.min(a.cy + a.dy + a.hh, b.cy + b.dy + b.hh) - Math.max(a.cy + a.dy - a.hh, b.cy + b.dy - b.hh);
+          if(ox <= .6 || oy <= .6) continue;
+          if(oy <= ox){ var d = (oy + gap) * .5; a.dy -= d; b.dy += d; }        // 竖向推（默认：字排横看，上下让）
+          else { var e = (ox + gap) * .5;                                       // 横向更省：左右让
+            if(b.cx + b.dx >= a.cx + a.dx){ b.dx += e; a.dx -= e; } else { b.dx -= e; a.dx += e; } }
+          moved++;
+        }
+      }
+      clampAll();
+      if(!moved) break;
+    }
+    var rem = 0;
+    for(var i2 = 0; i2 < list.length; i2++) for(var j2 = 0; j2 < i2; j2++){
+      var a2 = list[j2], b2 = list[i2];
+      var ox2 = Math.min(a2.cx + a2.dx + a2.hw, b2.cx + b2.dx + b2.hw) - Math.max(a2.cx + a2.dx - a2.hw, b2.cx + b2.dx - b2.hw);
+      var oy2 = Math.min(a2.cy + a2.dy + a2.hh, b2.cy + b2.dy + b2.hh) - Math.max(a2.cy + a2.dy - a2.hh, b2.cy + b2.dy - b2.hh);
+      if(ox2 > .6 && oy2 > .6) rem++;
+    }
+    return rem;
+  }
+  build(); rest = relax();
+  for(var t = 0; t < 2 && rest > 0; t++){    // 还压着就再缩一档字号重排，最多两级
+    lk *= .87; if(lk < .62) break;
+    build(); rest = relax();
+  }
+  // 平滑跟随：步进/转动时轻微过渡，不抖；夹在画布内
   list.forEach(function(q){
-    q.sp.position.copy(q.sp.userData.base).addScaledVector(up, -q.dy / q.px);
+    var tx = q.dx, ty = q.dy;
+    var o = q.sp.userData.lo || (q.sp.userData.lo = { x: tx, y: ty });
+    if(Math.abs(tx - o.x) + Math.abs(ty - o.y) > 4){ o.x = tx; o.y = ty; }   // 位移大就立刻到位，避免换步/转视角时拖一帧
+    else { o.x += (tx - o.x) * .5; o.y += (ty - o.y) * .5; }
+    var tw = q.baseW.clone().addScaledVector(right, o.x / q.px).addScaledVector(up, -o.y / q.px);
+    var lp = q.sp.parent ? q.sp.parent.worldToLocal(tw) : tw;
+    q.sp.position.copy(lp);
   });
 }
 function l3anim(){
@@ -10639,7 +10685,6 @@ function l3anim(){
       if(Math.abs(y1 - y2) < .004){ sl.liq.scale.y = y1; sl.liq.position.y = y1 / 2; sl.tgt.lh = undefined; }
     }
   });
-  try{ l3labelSpread(); }catch(e){}
 }
 function l3resize(){
   var cv = L3.cv; if(!cv || !L3.ren) return;
@@ -10761,6 +10806,14 @@ function l3zoneAvoid(w, h){
     el.style.opacity = hit ? 0 : 1;
     el.style.pointerEvents = hit ? "none" : "";
   });
+}
+/* 标签位移必须在「每帧课程更新之后」解：杠杆/溶解/物态/变化/电路会在 l3frame 里重写标注位置，
+   放在 l3anim 里做会被随后的课程更新覆盖掉。这里挂到 render 之前，保证每帧最后一步。 */
+function l3labelWrap(){
+  if(!L3.ren || L3.ren.__lw) return;
+  var o = L3.ren.render.bind(L3.ren);
+  L3.ren.render = function(sc, cm){ try{ l3labelSpread(); }catch(e){} o(sc, cm); };
+  L3.ren.__lw = 1;
 }
 function l3zonesWrapRender(){
   if(!L3.ren || L3.ren.__zw) return;
@@ -13624,6 +13677,37 @@ function l3fitAny(remeasure){
   return l3fitAuto(remeasure);
 }
 /* 取景自检探针：读当前机位与内容在画面里的占比（不参与渲染，供验收用） */
+/* 验收探针：所有 3D 标注的屏幕矩形与两两相交（不参与渲染） */
+window.__l3lb = function(){
+  try{
+    if(!L3.cam || !L3.cv) return { ok: false };
+    var cv = L3.cv, w = cv.clientWidth || cv.offsetWidth || 1, h = cv.clientHeight || cv.offsetHeight || 1;
+    function eff(o){ while(o){ if(!o.visible) return false; o = o.parent; } return true; }
+    var arr = [];
+    (L3.labels || []).forEach(function(sp){
+      if(!sp.userData || !eff(sp)) return;
+      var wp = new THREE.Vector3(); sp.getWorldPosition(wp);
+      var dist = Math.max(1.5, L3.cam.position.distanceTo(wp));
+      var px = h / (2 * Math.tan(L3.cam.fov * Math.PI / 360) * dist);
+      var v = wp.clone().project(L3.cam);
+      var cx = (v.x * .5 + .5) * w, cy = (-v.y * .5 + .5) * h;
+      var hw = sp.scale.x * .5 * px, hh = sp.scale.y * .5 * px;
+      arr.push({ txt: sp.userData.txt || "", cx: +cx.toFixed(1), cy: +cy.toFixed(1),
+        x0: +(cx - hw).toFixed(1), x1: +(cx + hw).toFixed(1), y0: +(cy - hh).toFixed(1), y1: +(cy + hh).toFixed(1),
+        w: +(2 * hw).toFixed(1), h: +(2 * hh).toFixed(1),
+        out: (cx - hw < 0 || cx + hw > w || cy - hh < 0 || cy + hh > h) ? 1 : 0 });
+    });
+    var pairs = [], worst = 0;
+    for(var i = 0; i < arr.length; i++) for(var j = i + 1; j < arr.length; j++){
+      var a = arr[i], b = arr[j];
+      var ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+      var oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+      if(ox > 1 && oy > 1){ pairs.push({ a: a.txt, b: b.txt, ox: +ox.toFixed(1), oy: +oy.toFixed(1) }); if(ox * oy > worst) worst = +(ox * oy).toFixed(1); }
+    }
+    return { ok: true, w: w, h: h, n: arr.length, out: arr.filter(function(x){ return x.out; }).length,
+      over: pairs.length, worst: worst, pairs: pairs, items: arr };
+  }catch(e){ return { ok: false, err: String(e && e.message || e) }; }
+};
 window.__l3dbg = function(){
   try{
     if(!L3.cam) return { ok: false };
